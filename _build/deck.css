@@ -722,7 +722,7 @@ table.sg{font-size:18px}
 .fitz .xstack>.qstem.xq>.kd{position:absolute;left:10px;top:8px;float:none;margin:0}
 .fitz .xstack>.qstem.xq>.asks{margin:0;padding:22px 14px 0 0;border-top:0;border-right:2px dashed var(--line);align-self:stretch}
 .mv.hlon{table-layout:auto}.mv.hlon td,.mv.hlon th{white-space:nowrap;padding-left:3px;padding-right:3px}
-.qnow{display:inline-block;background:#ff6a4d;color:#fff;font-size:14.5px;font-weight:800;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
-.asks p.qdone{color:#46526b;font-weight:500!important;font-size:.92em}
+.qnow{display:inline-block;background:#ff6a4d;color:#fff;font-size:16.5px;font-weight:800;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.asks p.qdone{color:#46526b;font-weight:500!important}
 .qres{color:#167a43;font-weight:700}
-.qsn{padding:0 7px;font-size:.95em;margin:0}
+.qsn{padding:0 7px;margin:0}
