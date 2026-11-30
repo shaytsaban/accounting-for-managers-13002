@@ -221,10 +221,23 @@ def _qlines(p):
     return out
 
 
-def QCARD(kind, story, asks, cur=None, data='', wide=False):
+def QCARD(kind, story, asks, cur=None, data='', wide=False, done=None):
     """wide: a question above a wide table; the data table sits beside the story, so the solution gets the height."""
     lab = KIND[kind]
     ah = ''.join(f'<p class="{"cur" if cur and l in cur else ""}" data-k="q{l}"><b>{l}.</b> {TX(t)}</p>' if l else f'<p class="{"cur" if cur else ""}" data-k="q">{TX(t)}</p>' for l, t in asks)
+    # done given (lesson 3 on): only the requirements up to the one solved now; earlier ones carry their result and slide, later ones are hidden
+    lets = [l for l, _ in asks]
+    if done is not None and cur and any(l and l in cur for l in lets):
+        last = max(i for i, l in enumerate(lets) if l and l in cur)
+        ah = ''
+        for i, (l, t) in enumerate(asks):
+            if i > last: break
+            if l and l in cur:
+                ah += f'<p class="cur" data-k="q{l}"><span class="qnow">{TX("פותרים כעת")}</span><b>{l}.</b> {TX(t)}</p>'
+            elif l in done:
+                go, res = done[l]
+                ref = f' {TX("ראו שקף")} <button class="lnk qsn" data-go="{go}"><span class="n" data-sn="{go}"></span></button>' if MODE == 'deck' else ''
+                ah += f'<p class="qdone" data-k="q{l}"><b>{l}.</b> {TX(t)} <span class="qres">{TX("כבר פתרנו: " + res + ".")}{ref}</span></p>'
     st = '<div class="ql">' + ''.join(_qlines(p) for p in story) + '</div>'
     if wide and data:
         return (f'<div class="card qstem xq sm qw"><div class="qa"><span class="kd {kind}">{lab}</span>{st}<div class="asks"><b>נדרש:</b>{ah}</div></div><div class="qd">{data}</div></div>')
@@ -232,7 +245,7 @@ def QCARD(kind, story, asks, cur=None, data='', wide=False):
             + f'<div class="asks"><b>נדרש:</b>{ah}</div></div>')
 
 
-def XQ(key, title, kind, story, asks, slides, data='', stack=False, flow=None, live=None):
+def XQ(key, title, kind, story, asks, slides, data='', stack=False, flow=None, live=None, done=None):
     """A worked exercise. slides: dict(cur=letters of the requirement in focus, stages=[STG...], after=[...], layout).
     kind 'together' / 'class': the solution slides, then (if live) the same question in a live sheet.
     kind 'alone': the live sheet first, then the solution slides."""
@@ -258,7 +271,7 @@ def XQ(key, title, kind, story, asks, slides, data='', stack=False, flow=None, l
         tag = '' if len(slides) == 1 else f' ({i + 1} מתוך {len(slides)})'
         kd = 'sol' if kind == 'alone' else kind
         head = f'{KIND[kd]}: {title}{tag}'
-        q = QCARD(kd, story, asks, sl.get('cur'), data)
+        q = QCARD(kd, story, asks, sl.get('cur'), data, done=done)
         # the explanation panel and the tips sit beside the question, where the slide has room
         body = (f'<div class="xstack">{q}{h}<div class="qbot">{pan}{aft}</div></div>' if stk
                 else f'<div class="xg"><div class="pqq">{q}{pan}{aft}</div><div class="pqa">{h}</div></div>')

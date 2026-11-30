@@ -107,6 +107,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&
  if(e.target.closest('#stage')&&!e.target.closest('button,a,input,select,label,textarea,.mc,.calc,.term,.sgw,.xlq')&&!document.getSelection().toString())next();});
 
 /* ---------- footers and boot ---------- */
+document.querySelectorAll('[data-sn]').forEach(e=>{const i=slides.findIndex(s=>s.id===e.dataset.sn);e.textContent=i+1;});
 slides.forEach((s,i)=>{if(s.id==='s-title'||s.id==='s-end'||s.classList.contains('pd'))return;const f=document.createElement('div');f.className='ft';f.innerHTML='<span>'+COURSE+' · שיעור '+LESSON+'</span><span><b>ד״ר שי צבאן</b> · <span class="n">'+(i+1)+'</span></span>';s.appendChild(f);});
 (function(){const h=location.hash.slice(1);const hi=slides.findIndex(s=>s.id===h);show(hi>=0?hi:0);})();
 if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(()=>fitZoom(slides[cur]));if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>fitZoom(slides[cur]));}
