@@ -55,6 +55,9 @@ def _textnum(seg):
 def TX(s):
     """Prose markup: $math$, [[key|text]] for a glossary term, and LTR isolation of every number."""
     s = re.sub(r'\[\[(\w+)\|([^\]]+)\]\]', r'<span class="term" data-t="\1">\2</span>', s)
+    # a figure of the story in colour (lesson 4 on): ⟦16,000|key|g⟧ in the story lights up when a calculation uses it; ⟦16,000|g⟧ in that calculation
+    s = re.sub(r'⟦([^|⟧]+)\|(\w+)\|(\w)⟧', r'<span class="qf \3" data-k="\2">\1</span>', s)
+    s = re.sub(r'⟦([^|⟧]+)\|(\w)⟧', r'<b class="qf \2 on">\1</b>', s)
     parts = re.split(r'(\$[^$]+\$)', s)
     out = []
     for p in parts:

@@ -727,3 +727,21 @@ table.sg{font-size:18px}
 .qres{color:#167a43;font-weight:700}
 .qsn{padding:0 7px;margin:0}
 .sg.eqt td,.sg.eqt th{padding-left:3px;padding-right:3px}
+/* lesson 4 on: figures of the story in colour, as on the board; the calculation uses the same colours */
+.qf{border-radius:4px;padding:0 2px}
+.qf.g{--qc:#c4ecb9;--qd:#2f8a43}.qf.p{--qc:#ffc9e6;--qd:#c0408a}.qf.b{--qc:#c2e8f6;--qd:#2a7fa0}.qf.y{--qc:#ffe7a3;--qd:#a07c08}
+.qstem .qf{box-shadow:inset 0 -3px 0 var(--qc)}
+.qstem .qf.hl{background:var(--qc);box-shadow:0 0 0 2px var(--qd);border-radius:4px}
+.qf.on{background:var(--qc);font-weight:700}
+.sgp .qf.on{background:var(--qd);color:#fff}
+.clc{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;font-weight:600}
+.sg td .clc{font-size:.95em}
+.sg.wds td{white-space:normal;vertical-align:middle;line-height:1.3}
+.eqn{display:flex;flex-direction:column;gap:6px;padding:8px 12px}
+.eqn .eql{font-size:19px;line-height:1.35;padding:5px 10px;border-radius:8px;background:#f6f3ea;cursor:pointer}
+.eqn .eql.sel{box-shadow:0 0 0 2px #ff6a4d}
+.eqn .eql .clc{font-size:20px}
+.eqn .eql.res{background:#dff4e3;font-weight:700}
+.map .lsn{font-size:.78em;opacity:.75;margin-right:4px;white-space:nowrap}
+.sg.wds td:last-child,.sg.wds th:last-child{text-align:center}
+.map .lsn{font-size:1em}

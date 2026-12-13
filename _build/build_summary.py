@@ -255,6 +255,8 @@ ol.xln li{margin-bottom:.2mm}
 
 .memer{display:flex;gap:3mm;align-items:center}.meme{width:70mm;text-align:center;border:.25mm solid var(--line);border-radius:1.4mm;padding:1mm}
 .mimg{width:100%;height:auto;max-height:38mm}.mtop,.mbot{font-weight:700}
+.qf{border-radius:1mm;padding:0 .5mm}.qf.g{background:#c4ecb9}.qf.p{background:#ffc9e6}.qf.b{background:#c2e8f6}.qf.y{background:#ffe7a3}.qf.on{font-weight:700}
+.clc{direction:ltr;unicode-bidi:isolate;display:inline-block}.sg.wds td{white-space:normal}.eqn{margin:1mm 0}.eqn .eql{padding:.4mm 1mm}.eqn .eql.res{font-weight:700}
 '''
 parts = {}
 for s in SL:
