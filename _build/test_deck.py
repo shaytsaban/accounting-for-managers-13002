@@ -27,6 +27,8 @@ D.slides.forEach((s,i)=>{D.show(i);D.setAll(s,true);
  s.querySelectorAll('*').forEach(e=>{if(e.closest('.ft')||e.closest('.pd-num')||e.classList.contains('orb')||e.closest('.orb'))return;if(e.closest('.xl-wrap')&&!e.classList.contains('xl-wrap'))return;if(e.closest('.xl-sink,.xl-pal,.xl-cm,.xl-sug'))return;const c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden')return;const r=rel(e);if(r.b-r.t<1)return;
   if(r.b>worst){worst=r.b;who=e.tagName+'.'+(e.className.baseVal??e.className);}if(r.l<wl)wl=r.l;if(r.r>wr)wr=r.r;});
  if(worst>limit+.5||wl<-.5||wr>1280.5)R.overflow.push({i:i+1,id:s.id,bottom:Math.round(worst),limit,who,l:Math.round(wl),r:Math.round(wr)});
+ // inline equations ($...$ spans do not wrap) that run out of the block that holds them
+ s.querySelectorAll('.m').forEach(e=>{if(e.closest('.eq'))return;const box=e.parentElement.closest('div,td,li,p,button');if(!box)return;const a=e.getBoundingClientRect(),b=box.getBoundingClientRect();if(a.width<1)return;if(a.left<b.left-2||a.right>b.right+2)R.eqwide.push({id:s.id,t:e.textContent.slice(0,60),over:Math.round(Math.max(b.left-a.left,a.right-b.right)),inline:1});});
  // equations wider than their container
  s.querySelectorAll('.eq').forEach(e=>{const box=e.closest('.card,.solw,.cout,.fm,td,.slide');const inner=document.createRange();inner.selectNodeContents(e);const a=inner.getBoundingClientRect(),b=box.getBoundingClientRect();if(a.left<b.left-1||a.right>b.right+1)R.eqwide.push({id:s.id,t:e.textContent.slice(0,60),over:Math.round(Math.max(b.left-a.left,a.right-b.right))});});
  // text smaller than the board minimum

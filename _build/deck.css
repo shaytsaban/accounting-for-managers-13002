@@ -752,3 +752,4 @@ table.sg{font-size:18px}
 .sg.wt td,.sg.wt th{text-align:right;padding:4px 10px}.sg.wt tr.wtg td{background:#e8f1ea;color:#1d6f42;font-size:18px;height:26px}
 .sgw.two3s .sgcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.sgw.two3s .sgcs>:first-child{grid-row:span 2}
 .sg.u6 tr.sgh th:nth-child(2){padding-right:18px}
+.cout .dt.rtt td{color:#16213a}
