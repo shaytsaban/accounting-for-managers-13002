@@ -229,7 +229,10 @@ def _money(v):
 
 def WATER(items, W=1120, H=330, st=0):
     """Waterfall, read from right to left like the statement. items: (label, value, kind), kind 'tot', 'down', 'up' or 'net'."""
-    top = max(v for _, v, k in items if k != 'down')
+    run, top = 0, 0
+    for _, v, k in items:   # the scale follows the highest point the running total reaches, not the largest single value
+        run = run - v if k == 'down' else run + v if k == 'up' else v
+        top = max(top, run, v if k != 'down' else 0)
     base, peak = H - 58, 40
     sc = (base - peak) / top
     n = len(items)
