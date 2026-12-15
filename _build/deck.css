@@ -745,3 +745,10 @@ table.sg{font-size:18px}
 .map .lsn{font-size:.78em;opacity:.75;margin-right:4px;white-space:nowrap}
 .sg.wds td:last-child,.sg.wds th:last-child{text-align:center}
 .map .lsn{font-size:1em}
+/* lesson 6: two stage cards side by side, and a third card under both; the calculator tables of ratios */
+.sgw.two3 .sgcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.sgw.two3 .sgcs>.sgcw:nth-child(3),.sgw.two3 .sgcs>.sgc:nth-child(3){grid-column:1/-1}
+.dt.rtt{font-size:19px;margin:4px 0 8px}
+.sg.wt td,.sg.wt th{text-align:right;padding:4px 10px}.sg.wt tr.wtg td{background:#e8f1ea;color:#1d6f42;font-size:18px;height:26px}
+.sgw.two3s .sgcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.sgw.two3s .sgcs>:first-child{grid-row:span 2}
+.sg.u6 tr.sgh th:nth-child(2){padding-right:18px}
