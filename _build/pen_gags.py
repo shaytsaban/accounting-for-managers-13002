@@ -16,29 +16,39 @@ DOO = dict(
  cone=['M30 52L50 108L70 52', 'M24 50C14 12 86 12 76 50C72 60 64 48 58 54C55 70 47 68 46 54C40 48 30 62 24 50', 'M41 30L41 37', 'M59 30L59 37', 'M43 47C47 41 53 41 57 47', 'M37 70L60 80', 'M64 68L43 86', 'M20 66C15 76 26 76 20 66', 'M82 72C77 82 88 82 82 72', 'M50 20C44 12 52 4 58 8'],
  duck=['M12 60C12 90 76 92 86 62C88 54 92 50 98 44C82 44 72 56 58 54C68 40 60 16 40 16C20 16 18 42 30 50C18 50 12 54 12 60', 'M22 30L2 35L22 42', 'M4 35L20 36', 'M38 29L38 35', 'M42 64C50 76 66 74 70 62', 'M-6 94C4 88 12 100 22 94C32 88 40 100 50 94C60 88 68 100 78 94C88 88 96 98 104 94'],
 )
-def g_ink(b, i):
+if LESSON == 5: DOO.update(DOO5)
+
+
+def g_ink(b, i, side=1, edge=0):
     """The rectangles that are inked on the board after step i (0 based)."""
     p0 = max([0] + [j for j in range(i + 1) if b.steps[j].get('pg')])
     R_ = []
     for j in range(p0, i + 1):
         st = b.steps[j]
         if st['tmp'] and j < i: continue
+        if j == i and side and 'sd' in st: st = dict(st, s=st['s'] + st['sd']['s'], h=st['h'] + st['sd']['h'])
         for q in boxes(st): R_.append(q[:4])
         for x in st['s'] + st['h']:
             k = x[0]
+            if LESSON == 5 and k == 'r' and x[5:7] == ['#fff', '#d3daea']:   # the frame of a claim: the paper inside it is free
+                if edge: R_ += [(x[1], x[2] + a_, x[1] + x[3], x[2] + a_) for a_ in (0, x[4])]
+                continue
             if k in 'rm' and len(x) > 5 and not (k == 'r' and x[4] < 3): R_.append((x[1], x[2], x[1] + x[3], x[2] + x[4]))
             elif k == 'r': R_.append((x[1], x[2] - 1, x[1] + x[3], x[2] + 2))
             elif k == 'c': R_.append((x[1] - x[3], x[2] - x[4], x[1] + x[3], x[2] + x[4]))
+            elif k == 'd':
+                P_ = [float(v) for d_ in x[5] for v in re.findall(r'-?[\d.]+', d_)]
+                R_.append((x[1] + min(P_[::2]) * x[3], x[2] + min(P_[1::2]) * x[3], x[1] + max(P_[::2]) * x[3], x[2] + max(P_[1::2]) * x[3]))
             elif k in 'la':
                 g_ = abs(x[5]) * max(abs(x[3] - x[1]), abs(x[4] - x[2])) * .55 + 6 if k == 'a' else 3
                 R_.append((min(x[1], x[3]) - g_, min(x[2], x[4]) - g_, max(x[1], x[3]) + g_, max(x[2], x[4]) + g_))
     return R_
 
 
-def g_free(R_, w, h, m=9):
+def g_free(R_, w, h, m=9, top=6):
     """The place of a w by h rectangle that is farthest from the ink, inside the drawing area; None if there is no room."""
     best = None
-    for y in range(6, int(574 - h), 8):
+    for y in range(top, int(574 - h), 8):
         for x in range(8, int(872 - w), 10):
             d = min([99] + [max(x - r[2], r[0] - x - w, y - r[3], r[1] - y - h) for r in R_])
             if d >= m and (best is None or min(d, 30) > best[0]): best = (min(d, 30), x, y)
@@ -46,18 +56,19 @@ def g_free(R_, w, h, m=9):
 
 
 GAGN = 0
-for k_, say_, nm_, t_ in GAGS:
+for k_, say_, nm_, t_, *top_ in GAGS:
     b = BD[k_]
     i_ = [i for i, s_ in enumerate(b.steps) if say_ in re.sub('<[^>]+>', '', s_['t'])]
     assert i_, (k_, say_)
     i_ = i_[-1]
     P_ = [float(v) for d_ in DOO[nm_] for v in re.findall(r'-?[\d.]+', d_)]
     x0_, x1_, y0_, y1_ = min(P_[::2]), max(P_[::2]), min(P_[1::2]), max(P_[1::2])
-    L_, R_ = t_.split('|'), g_ink(b, i_)
-    for z_, s_ in ((17, 1.25), (16.5, 1.05), (16, .9), (15.5, .78), (15, .68)):
+    L_ = t_.split('|')
+    for (e_, m_), (z_, s_) in [(q_, r_) for q_ in (((1, 22), (1, 14), (0, 14), (0, 9)) if LESSON == 5 else ((0, 9),)) for r_ in ((17, 1.25), (16.5, 1.05), (16, .9), (15.5, .78), (15, .68))]:
+        R_ = g_ink(b, i_, edge=e_)
         W_ = max(tw(l, z_) for l in L_)
         w_, h_ = (x1_ - x0_) * s_, (y1_ - y0_) * s_
-        at = g_free(R_, w_ + 18 + W_, max(h_, z_ * 3.6))
+        at = g_free(R_, w_ + 18 + W_, max(h_, z_ * 3.6), m_, *top_)
         if at: break
     if not at: print('no room for', k_, i_, nm_); continue
     x, y = at

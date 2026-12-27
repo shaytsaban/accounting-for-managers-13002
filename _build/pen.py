@@ -188,7 +188,7 @@ class PB:
 
     # ---- help cards, shown from the step at which they are written here
     def card(s, k, title, html):
-        ic = dict(dfn='📖', say='🙋', rem='🔔', mix='⚠️', bak='🔁')[k]
+        ic = dict(dfn='📖', say='🙋', rem='🔔', mix='⚠️', bak='🔁', tip='💡', **{'not': '🚫'})[k]
         s.side.append(dict(k=k, at=len(s.steps), t=f'{ic} {title}', b=html if html.startswith('<') else f'<p>{html}</p>'))
         return s
 

@@ -25,7 +25,54 @@ def chkb(b, t):
         assert max(P_) - min(P_) < 1e-6, (b.key, e)
 
 
+def fly5(b):
+    """Lesson 5: a figure of the question is marked in the data at the moment it is written, and travels from there to its place on the paper.
+    A figure that was found on an earlier page travels from its stage, in the strip above the drawing."""
+    dg = lambda t: set(re.findall(r'\d[\d,]*\d%?|\d%?', re.sub(r'\d{1,2}\.\d{1,2}(\.\d{4})?', ' ', t)))
+    rw = {CLN(str(r[0])): dg(' '.join(str(c) for c in r[1:])) for r in (b.rows or ((), ()))[1]}
+    KV = {u: rw.get(u) or ((dg(b.claims[int(u[-1]) - 1]) if b.claims else set()) if re.fullmatch(r'טענה \d', u) else dg(u)) for s_ in b.steps for u in s_['u'] if u != 'Q'}
+    n = 0
+    seen, flown, res, k = set(), set(), {}, 0
+    for i, s_ in enumerate(b.steps):
+        if s_.get('pg'): seen, flown = set(), set()
+        k = s_.get('k', k)
+        now = [u for u in s_['u'] if u in KV]
+        rec = [u for q in b.steps[max(0, i - 2):i][::-1] if not s_.get('pg') for u in q['u'] if u in KV]
+        fl, t_ = [], re.sub('<[^>]+>', '', s_['t'])
+        side = [x for x in (s_.get('sd') or {}).get('h', [])]
+        for x in side + s_['h']:
+            if x[0] != 'w': continue
+            one = re.fullmatch(r'\(?(\d[\d,.]*%?)\)?', x[3])
+            for v in [one[1]] if one else [m.rstrip(',') for m in dg(x[3])]:
+                if v in seen and not any(v in KV[u] and (u, v) not in flown for u in now): continue
+                long_ = len(re.sub(r'\D', '', v)) > 2
+                calc = re.search(r'= \(?' + re.escape(v) + r'(?![\d,]*\d)', t_)
+                c = [u for u in now if v in KV[u] and (u, v) not in flown] or ([u for u in rec if v in KV[u] and (u, v) not in flown] if v not in seen and not calc else [])
+                d = c[0] if c else None
+                if d is None and v not in seen and long_:
+                    old = [a for a, f in res.items() if a < k and v in dg(f)]
+                    if old: d = -(old[-1] + 1)
+                    elif not calc:
+                        c = [u for u in KV if v in KV[u]]
+                        if len(c) == 1: d = c[0]
+                if d is None: continue
+                if isinstance(d, str):
+                    flown.add((d, v))
+                    if d not in s_['u']: s_['u'] = s_['u'] + [d]
+                if one:
+                    q = tw(x[3], x[4])
+                    fl.append([d, round(x[1] + (0 if x[6] == 'c' else -q / 2 if x[6] == 'r' else q / 2), 1), round(x[2] - x[4] * .42, 1), v, x[5]])
+        for x in side + s_['h']:
+            if x[0] == 'w': seen |= {v for v in dg(x[3])}
+        if fl: s_['fl'] = fl[:4]
+        n += len(s_.get('fl', []))
+        for a, f in s_.get('f', {}).items(): res[a] = f
+    return n
+
+
 OUTB = {}
+NFLY = sum(fly5(b) for b in PBS) if LESSON == 5 else 0
+if LESSON == 5: print('figures that travel', NFLY, 'stops', sum(1 for b in PBS for s_ in b.steps if s_.get('q')), 'boards with stages', sum(hasattr(b, 'stg') for b in PBS))
 for b in PBS:
     src = ' | '.join(b.story + (b.claims or []) + [q for _, q in b.q] + (b.opts or []) + [str(c) for r in (b.rows or ((), ()))[1] for c in r] + [re.sub('<[^>]+>', '', s_['t']) for s_ in b.steps] + [h_[3] for s_ in b.steps for h_ in s_['h'] if h_[0] in 'wt'])
     KS = [k for k, _ in sorted(th_hits(src, list(TMX)).items(), key=lambda x: x[1][0])]
@@ -85,16 +132,18 @@ for b in PBS:
         if not g and prev: s_['gp'] = 1
         prev = s_['g']
         chkb(b, s_['t'])
-        for x in s_['h']:
+        for x in s_['h'] + s_.get('sd', {}).get('h', []):
             if x[0] == 'w':
                 chkb(b, x[3])
                 for c in x[3]: assert c == ' ' or c in FW, (b.key, c, x[3])
         s_['u'] = [ids[u] for u in s_['u']]
+        if 'fl' in s_: s_['fl'] = [[ids[q[0]] if isinstance(q[0], str) else q[0]] + q[1:] for q in s_['fl']]
         s_['t'] = iso(s_['t'])
     for c in b.side: c['b'] = iso(c['b'])
     assert all(c['at'] <= N_ for c in b.side), b.key
     OUTB[b.key] = dict(h=b.h, v=[880, 580], base=[], steps=b.steps, side=b.side, big=big, data=data, t0='',
                        g=[dict(zip('nwdem', (iso(x) for x in TMX[k][:5]))) for k in KS])
+    if hasattr(b, 'stg'): OUTB[b.key]['stg'] = b.stg
     for i in b.sids:
         sl = next((x for x in SL if x['id'] == i), None)
         assert sl, (b.key, i)
@@ -119,12 +168,19 @@ for b in PBS:
     for i, st in enumerate(b.steps):
         if st.get('pg'): acc = []
         if i and b.steps[i - 1]['tmp']: acc = [a for a in acc if a[6] != i - 1]
+        acc = [a for a in acc if len(a) == 7]
         for q in boxes(st):
             if q[0] < 2 or q[2] > 878 or q[1] < 0 or q[3] > 578: BADB.append(f'{b.key}:{i + 1} outside {[round(v) for v in q[:4]]} {q[4]}')
             for a in acc:
                 if q[4] == a[4] and abs(q[0] - a[0]) < 3 and abs(q[1] - a[1]) < 6: continue
                 if min(q[2], a[2]) - max(q[0], a[0]) > 3 and min(q[3], a[3]) - max(q[1], a[1]) > 2.5: BADB.append(f'{b.key}:{i + 1} "{q[4]}" on "{a[4]}" ({a[6] + 1})')
             acc.append(q + (i,))
+        if 'sd' in st:   # a side calculation leaves with the next click
+            for q in boxes(st['sd']):
+                if q[0] < 2 or q[2] > 878 or q[1] < 0 or q[3] > 578: BADB.append(f'{b.key}:{i + 1} outside {[round(v) for v in q[:4]]} {q[4]}')
+                for a in acc:
+                    if min(q[2], a[2]) - max(q[0], a[0]) > 3 and min(q[3], a[3]) - max(q[1], a[1]) > 2.5: BADB.append(f'{b.key}:{i + 1} side "{q[4]}" on "{a[4]}" ({a[6] + 1})')
+                acc.append(q + (i, 'sd'))
 print('board overlaps', len(BADB))
 for x in BADB[:60]: print('  ', x)
 _bt = _pj.dumps(OUTB, ensure_ascii=False)

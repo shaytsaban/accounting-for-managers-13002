@@ -5,7 +5,7 @@ sys.path.insert(0, H)
 R = lambda f: open(os.path.join(H, f), encoding='utf8').read()
 MODE = 'deck'
 LESSON = int(os.environ.get('LESSON', '1'))
-FILES = {1: ('frame.py', 'content_a.py', 'content_t.py', 'content_b.py', 'content_c.py'), 2: ('frame.py', 'xl.py', 'l2_a.py', 'l2_b.py', 'l2_c.py'), 3: ('frame.py', 'xl.py', 'l3_a.py', 'l3_b.py', 'l3_c.py'), 4: ('frame.py', 'xl.py', 'l4_a.py', 'l4_b.py', 'l4_c.py'), 5: ('frame.py', 'xl.py', 'pen_rec.py', 'l5_a.py', 'l5_b.py', 'l5_c.py', 'pen.py', 'l5_pen.py', 'l5_pen_a.py', 'l5_pen_b.py', 'l5_terms.py', 'l5_gags.py', 'pen_end.py'), 6: ('frame.py', 'xl.py', 'pen_rec.py', 'l6_a.py', 'l6_b.py', 'l6_c.py', 'pen.py', 'l6_pen_a.py', 'l6_pen_b.py', 'l6_terms.py', 'l6_gags.py', 'pen_end.py')}
+FILES = {1: ('frame.py', 'content_a.py', 'content_t.py', 'content_b.py', 'content_c.py'), 2: ('frame.py', 'xl.py', 'l2_a.py', 'l2_b.py', 'l2_c.py'), 3: ('frame.py', 'xl.py', 'l3_a.py', 'l3_b.py', 'l3_c.py'), 4: ('frame.py', 'xl.py', 'l4_a.py', 'l4_b.py', 'l4_c.py'), 5: ('frame.py', 'xl.py', 'pen_rec.py', 'l5_a.py', 'l5_b.py', 'l5_c.py', 'pen.py', 'l5_draw.py', 'l5_pen.py', 'l5_pen_a.py', 'l5_pen_b.py', 'l5_pen_w.py', 'l5_plus.py', 'l5_terms.py', 'l5_gags.py', 'pen_end.py'), 6: ('frame.py', 'xl.py', 'pen_rec.py', 'l6_a.py', 'l6_b.py', 'l6_c.py', 'pen.py', 'l6_pen_a.py', 'l6_pen_b.py', 'l6_terms.py', 'l6_gags.py', 'pen_end.py')}
 for f in FILES[LESSON]:
     exec(compile(R(f), f, "exec"))
 
