@@ -2,8 +2,8 @@
 #s-bal .xsw,#s-direct .xsw{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
 #x-livnex .qstem .asks p{font-size:17px;margin:0 0 1px}
 #x-livne .dt td:first-child,#x-livnec2 .dt td:first-child,#x-livnex .dt td:first-child,#x-livnex .dt th{white-space:nowrap}
-#s-map .map.mamn th:nth-child(2){width:234px}
-#s-map .map.mamn th:nth-child(4){width:462px}
+#s-map .map.mamn th:nth-child(2){width:272px}
+#s-map .map.mamn th:nth-child(4){width:416px}
 .qres{white-space:normal}
 .qres .nob{white-space:nowrap}
 #s-fbal .sg .n{min-width:0!important}
