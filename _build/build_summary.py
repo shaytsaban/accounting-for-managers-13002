@@ -215,6 +215,8 @@ table.map{width:100%;border-collapse:collapse;font-size:10.4pt}
 .sgn{background:#ff6a4d;color:#fff;border-radius:3mm;padding:0 2mm;margin-left:1.5mm;font-size:9.4pt}
 .sgf{display:none}
 table.sg{width:100%;border-collapse:collapse;font-size:10.4pt;table-layout:fixed}
+.sumt td b{display:inline-block;min-width:8mm;text-align:center}.sumt .smh td{background:#e8f1ea;color:#167a43;font-weight:700}
+.solt{width:100%;border-collapse:collapse;font-size:10.8pt}.solt td,.solt th{border-bottom:.2mm solid var(--line);padding:.5mm 2mm;text-align:right}.solt .n{text-align:left;white-space:nowrap;width:26mm;padding-left:8mm}.solt .net td{background:#dcf5e6;font-weight:700}.solt .first td{font-weight:700}
 .sg td,.sg th{border-bottom:.2mm solid #e1ddd2;padding:.4mm 1.5mm}
 .sg tr.sgh th{background:#f2efe7;font-weight:700;text-align:center}.sg tr.sgh th:first-child{text-align:right}
 .sg td.nm{text-align:center;direction:ltr}.sg td.nm .n{display:inline-block;text-align:right}

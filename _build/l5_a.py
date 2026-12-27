@@ -389,7 +389,7 @@ _SUM = [('רווח נקי (הפסד נקי)', '+', 'רווח נקי: השורה 
 
 def SUMT():
     n, h = 0, ''
-    sg_ = lambda q, t: f'<td class="smv">' + (f'<b class="{"pl" if q == "+" else "mi"}">{"+" if q == "+" else "(−)"}</b><span>{TX(t)}</span>' if q else '') + '</td>'
+    sg_ = lambda q, t: f'<td class="smv">' + (f'<b class="{"pl" if q == "+" else "mi"}">{"+" if q == "+" else "(−)"}</b>{"&nbsp;&nbsp;" if MODE == "pdf" else ""}<span>{TX(t)}</span>' if q else '') + '</td>'
     for r in _SUM:
         n += 1
         d = '' if MODE == 'pdf' else f' data-n="{n * 10}"'
