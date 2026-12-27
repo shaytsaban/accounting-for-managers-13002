@@ -62,3 +62,5 @@
 .bdfly{position:absolute;left:0;top:0;z-index:6;background:#fff;border:2.5px solid;border-radius:999px;padding:1px 13px;font:900 19px 'Heebo','Segoe UI',Arial,sans-serif;direction:ltr;white-space:nowrap;pointer-events:none;box-shadow:0 3px 9px rgba(15,28,70,.2)}
 .bdsay.ask{background:#7a4a00}.bdsay.tp{background:#6b5200}.bdsay.nt{background:#8c2416}
 .band.wfex{margin:0 0 28px;font-size:21px;line-height:1.4}
+.dtl.lr .tltime,.dtl.lr .tlrow{direction:ltr}.dtl.lr .tltime span,.dtl.lr .tly>*{direction:rtl}.dtl.lr .tltime i{border-top-color:#1b2d55;border-top-width:3px;margin-right:12px}
+.dtl.lr .tltime i::after{left:auto;right:-13px;top:-10.5px;border:9px solid transparent;border-left:15px solid #1b2d55;border-right:0}

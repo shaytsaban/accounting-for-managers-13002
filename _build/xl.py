@@ -598,7 +598,7 @@ def TLINE(start, end, annual, end_lab, title, num=None, back=None, back_lab='', 
             return '<ol class="xln">' + ''.join(f'<li>{TX(a)}: {TX(b)}</li>' for a, b in notes) + '</ol>', n0, []
         st = lambda k, cls, inner, x=None, h=(): (f'<div class="st {cls}{" ec auto" if x else ""}" data-n="{(n0 + k) * 10}"' + (f' data-hl="{" ".join(h)}"' if h else '') + f'>{inner}'
                                                   + (f'<div class="xx"><b>{TX(x[0])}:</b> {TX(x[1])}</div>' if x else '') + '</div>')
-        h = '<div class="dtl">'
+        h = '<div class="dtl">' if LESSON != 5 else '<div class="dtl lr">'   # from lesson 5 on time runs from left to right
         top = f'<b>{TX("פחת לשנה מלאה: " + f2(annual) + " ש״ח")}</b> {TX("סופרים מן הזמינות לשימוש.")}'
         h += '<div class="fvtop">' + st(0, 'fvs', top) + (f'<button class="lnk" data-go="{back}">{TX(back_lab)}</button>' if back and MODE == 'deck' else '') + '</div>'
         boxes = ''.join(st(1 + i, 'tly', f'<b class="n">{y}</b><span>{TX(f"{m} חודשים")}</span><em>{TX(f2(annual * m / 12))}</em>', notes[i], tuple(hl) if i == 0 else (tuple(hl_end) if i == len(yrs) - 1 else ())) .replace('class="st tly', f'style="flex:{m} 1 0" class="st tly') for i, (y, m) in enumerate(yrs))

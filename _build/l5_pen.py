@@ -148,12 +148,12 @@ def pick_(q):
 
 
 STOPS = {
- 'wfo': {'הוצאות פחת': 'רגע לפני הסימן: ההוצאה הקטינה את הרווח, ומן הקופה לא יצא דבר. בתזרים, בפלוס או במינוס?', 'עליית ערך נדל״ן': 'ועכשיו להפך: הרווח גדל, ולקופה לא נכנס דבר. מה הסימן?'},
+ 'wfo': {'הוצאות פחת': 'רגע לפני הסימן: ההוצאה הקטינה את הרווח, ומן הקופה לא יצא דבר. ההתאמה לרווח היא בפלוס או במינוס?', 'עליית ערך נדל״ן': 'ועכשיו להפך: הרווח גדל, ולקופה לא נכנס דבר. מה הסימן?'},
  'wfi': {'מכירת רכב המשלוחים': 'איזה סכום נכנס לטבלה: 35,000 שרשומים בספרים, או 40,000 שהקונה שילם?'},
  'wfs': {'sale': 'התמורה 36,000, והערך בספרים 30,000. רווח או הפסד? ובכמה?', 'neutral': 'רווח ההון כבר נספר בתוך הרווח הנקי. מה הסימן של הנטרול?', 'invest': 'וכמה נכנס להשקעה: 80,000, 30,000, 6,000 או 36,000?'},
  'wff': {'דיבידנד ששולם': 'שני מספרים, 30,000 ו-12,000. איזה מהם יצא מן הקופה השנה?'},
- 'yuval': {'עליית ערך נדל״ן להשקעה': 'עוצרים לרגע: הערך עלה. האם בתזרים זה פלוס או מינוס?'},
- 'netef': {'ירידת ערך נדל״ן להשקעה': 'הערך ירד. האם בתזרים זה פלוס או מינוס?'},
+ 'yuval': {'עליית ערך נדל״ן להשקעה': 'עוצרים לרגע: הערך עלה. ההתאמה לרווח היא בפלוס או במינוס?'},
+ 'netef': {'ירידת ערך נדל״ן להשקעה': 'הערך ירד. ההתאמה לרווח היא בפלוס או במינוס?'},
  'irit': {'עלייה בלקוחות': 'הלקוחות חייבים לנו יותר. הכסף אצלנו או אצלם? ומה הסימן?'},
  'adit': {'ירידה בחייבים': 'היתרה של החייבים ירדה. האם גם הסימן במינוס?', 'ירידה בזכאים': 'גם היתרה של הזכאים ירדה. האם הסימן זהה לסימן של החייבים?'},
  'emek': {'ירידה במלאי': 'המלאי ירד. האם גם הסימן במינוס? חושבים רגע לפני שממשיכים.'},
@@ -163,7 +163,7 @@ STOPS = {
  'b1': {'הוצאות לשלם': 'ההוצאות לשלם עלו. נכס או התחייבות, ומה הסימן?'},
  'ester': {'ירידה בלקוחות': 'לאיזה טור, ובאיזה סימן?', 'רכישת השקעות למסחר': 'השקעות למסחר. לאיזה טור?'},
  'yyerak': {'sale': 'לפני שמחשבים: הקונה שילם יותר מן הערך בספרים, או פחות?', 'neutral': 'הרווח הזה כבר בתוך הרווח הנקי. מה הסימן של הנטרול?', 'invest': 'ארבעה מספרים: 150,000, 60,000, 40,000 ו-100,000. איזה מהם נכנס להשקעה?'},
- 'bolognese': {'neutral': 'החברה הפסידה, אבל על המטחנה היה רווח הון. מה הסימן של הנטרול?', 'ירידה בחייבים': 'החייבים ירדו. האם בתזרים זה פלוס או מינוס?'},
+ 'bolognese': {'neutral': 'החברה הפסידה, אבל על המטחנה היה רווח הון. מה הסימן של הנטרול?', 'ירידה בחייבים': 'החייבים ירדו. ההתאמה לרווח היא בפלוס או במינוס?'},
  'yaara': {'sale': 'רווח או הפסד? משווים את התמורה לערך בספרים.', 'neutral': 'הפסד הון. האם גם אותו מנטרלים במינוס?'},
  'argaman': {'neutral': 'מה הסימן של הנטרול?'},
  'fin': {'דיבידנד ששולם': 'הוכרזו 100,000 ושולמו 40,000. איזה מספר נכתוב?'},
@@ -190,16 +190,29 @@ def full_(t, why):
     return t if not m else (f'{m[1]}. ' if m[1] else '') + w + m[2] + '.'
 
 
-def CF(b, title, rows, tot, total, y=8, rh=None, page=0, t0=None, one=0, cue='למה?', u0=(), pics=None, last='הסכום המצטבר האחרון הוא התשובה: {t}.'):
+NC = ('הוצאה בלי כסף', 'הפסד בלי כסף')   # items that lowered the profit without cash: an adjustment upwards, never a cash inflow
+ADJ = ' זו התאמה חיובית לרווח, ולא כסף שנכנס.'
+
+
+def aj(v, on):
+    """An adjustment to the profit carries its plus sign; the profit itself and real cash do not."""
+    return f'+{f2(v)}' if on and v > 0 else sg(v)
+
+
+def CF(b, title, rows, tot, total, y=8, rh=None, page=0, t0=None, one=0, cue='למה?', u0=(), pics=None, col=None, last='הסכום המצטבר האחרון הוא התשובה: {t}.'):
     """A column of the statement, written line after line with a running total.
     rows: (label, value or None, cue, what is said of the event, what is said of the sign, keys). None: the figure does not belong here."""
     n = len(rows)
+    op = 'שוטפת' in tot   # the operating activity: the profit, and then only adjustments to it
     rh = rh or min(48, max(33, 400 / (n + 1)))
-    (b.page if page else b.step)(t0 or 'פותחים טבלה. שורה לכל נתון, ובסוף הסכום.', u0)
-    T = b.table(12, y, 856, title, [(i, '', '') for i in range(n)] + [('t', tot, 'tot')], rh, 17, cols=[(445, cue), (252, 'בתזרים'), (88, 'עד כאן')])
+    (b.page if page else b.step)(t0 or ('פותחים טבלה. בשורה הראשונה הרווח, וכל שורה אחריה היא התאמה לרווח. רק השורה האחרונה היא התזרים.' if op else 'פותחים טבלה. שורה לכל נתון, ובסוף הסכום.'), u0)
+    T = b.table(12, y, 856, title, [(i, '', '') for i in range(n)] + [('t', tot, 'tot')], rh, 17, cols=[(445, cue), (252, col or ('רווח והתאמות' if op else 'בתזרים')), (88, 'עד כאן')])
     run = 0
     for i, (lab, v, why, s1, s2, *k) in enumerate(rows):
         k = k[0] if k else ()
+        if v == '=':   # a sum on the way: the only line of its part that is a cash flow
+            b.step(s1).w(854, T[i], lab, 17.5, GRN).w(252, T[i], sg(run), 19, GRN, 'c').ln(200, T[i] + 7, 304, T[i] + 7, GRN, 2.6)
+            continue
         q_ = STOPS.get(b.key, {}).get(lab)
         b.step(s1, () if pick_(q_) else k)
         ww(b, 854, T[i], lab, 17, 286 if not pics else 208, NAVY if v is not None else GREY)
@@ -212,9 +225,9 @@ def CF(b, title, rows, tot, total, y=8, rh=None, page=0, t0=None, one=0, cue='ל
         was, run = run, run + v
         if why and not q_: ww(b, 445, T[i], why, 15, 205, GREY, 'c')
         if q_: b.stop(q_, () if pick_(q_) else k, 252, T[i] + 2)
-        if q_ or s2 and not one: b.step(full_(s2, why), k if q_ else ())
+        if q_ or s2 and not one: b.step(full_(s2, why) + (ADJ if op and v > 0 and why in NC else ''), k if q_ else ())
         if why and q_: ww(b, 445, T[i], why, 15, 205, GREY, 'c')   # the reason is the answer: it is written after the stop
-        b.w(252, T[i], sg(v), 18, BLU if v > 0 else RED, 'c')
+        b.w(252, T[i], aj(v, i and (op or 'התאמה' in why)), 18, BLU if v > 0 else RED, 'c')
         if i and was:
             op, a_ = ('+', f2(v)) if v > 0 else ('-', f2(-v))
             wd = 'ועוד' if v > 0 else 'פחות'
@@ -250,12 +263,14 @@ def COLS(b, title, heads, rows, totals, y=8, rh=None, page=0, t0=None, sumz=16):
         q_ = STOPS.get(b.key, {}).get(lab)
         b.step(s1, k[0] if k and not pick_(q_) else ())
         ww(b, 854, T[i], lab, 17, lw, NAVY if c is not None else GREY)
-        if why and not q_: ww(b, cx, T[i], why, 14.5, cw, GREY, 'c')
+        ad = c is not None and heads[c] == 'שוטפת' and 'נקי' not in lab   # an adjustment to the profit
+        wy = f'התאמה: {why}' if ad and why else why
+        if why and not q_: ww(b, cx, T[i], wy, 14.5, cw, GREY, 'c')
         if c is None: b.step(s2).w(sum(X[:2]) / 2, T[i], 'לא בתזרים', 15, GREY, 'c').no(X[1] - 22, T[i] + 1, 16); continue
         if q_: b.stop(q_, k[0] if k and not pick_(q_) else (), sum(X[:2]) / 2, T[i] + 2)
-        if s2 or q_: b.step(full_(s2, why), k[0] if k and q_ else ())
-        if why and q_: ww(b, cx, T[i], why, 14.5, cw, GREY, 'c')
-        b.w(X[c], T[i], sg(v), 17.5, BLU if v > 0 else RED, 'c')
+        if s2 or q_: b.step(full_(s2, why) + (ADJ if ad and v > 0 and why in NC else ''), k[0] if k and q_ else ())
+        if why and q_: ww(b, cx, T[i], wy, 14.5, cw, GREY, 'c')
+        b.w(X[c], T[i], aj(v, ad), 17.5, BLU if v > 0 else RED, 'c')
         C[c].append((v, lab, T[i]))
     yy = y + 34 + rh * (n + 1) + 30
     ln_ = iter(ln_)
@@ -318,9 +333,9 @@ def TWO(b, rows, y=8, rh=None, t0=None, page=0, heads=('ברווח', 'בקופה
 
 def BAL(b, rows, unit='', y=8, rh=44, page=0, t0=None, title='היתרה', cards=None):
     """Two balances, the change between them, and only then its sign. rows: (label, at the start, at the end, asset?, what happened, keys)."""
-    (b.page if page else b.step)(t0 or 'כשנתונות שתי יתרות, פותחים טבלה: תחילת השנה, סוף השנה, השינוי. בכל שורה: קודם השינוי ביתרה, ורק אחריו הסימן בתזרים.')
+    (b.page if page else b.step)(t0 or 'כשנתונות שתי יתרות, פותחים טבלה: תחילת השנה, סוף השנה, השינוי. בכל שורה: קודם השינוי ביתרה, ורק אחריו ההתאמה לרווח.')
     X = (560, 432, 286, 100)
-    T = b.table(12, y, 856, title, [(i, '', '') for i in range(len(rows))], rh, 17, cols=list(zip(X, ('תחילת השנה', 'סוף השנה', 'השינוי', 'בתזרים'))))
+    T = b.table(12, y, 856, title, [(i, '', '') for i in range(len(rows))], rh, 17, cols=list(zip(X, ('תחילת השנה', 'סוף השנה', 'השינוי', 'התאמה לרווח'))))
     out = []
     for i, (lab, o, e, a, say, *k) in enumerate(rows):
         t, d = T[i], e - o
@@ -435,8 +450,13 @@ def SALE(b, cost, acc, price, y=8, page=0, keys=((), (), ()), acc_say=None, t0=N
     return y2 + 132
 
 
+def AXL(b, x0, x1, y, w=3.4):
+    """A time axis: from left to right, with an arrow head where time goes on."""
+    return b.ln(x0, y, x1, y, NAVY, w).ln(x1 - 17, y - 10, x1, y, NAVY, w).ln(x1 - 17, y + 10, x1, y, NAVY, w)
+
+
 def ARCS(b, start, end, annual, cost, life, y=190, page=0, end_lab='', keys=((), ()), scrap=0, tail=1):
-    """Depreciation on a time axis, from right to left: an arc over each reporting year with its amount, and the months under the axis."""
+    """Depreciation on a time axis, from left to right: an arc over each reporting year with its amount, and the months under the axis."""
     base = cost - scrap
     assert abs(base / life - annual) < 1e-6
     (b.page if page else b.step)(f'קודם הפחת של שנה מלאה: {f2(cost)} - {f2(scrap)} = {f2(base)}. מחלקים ב-{life} שנים.' if scrap else f'קודם הפחת של שנה מלאה. מחלקים את העלות, {f2(cost)}, ב-{life} שנים.', keys[0])
@@ -449,13 +469,14 @@ def ARCS(b, start, end, annual, cost, life, y=190, page=0, end_lab='', keys=((),
     tot = sum(m for _, m in P_)
     n = len(P_)
     W_ = [max(m, 5) for _, m in P_]
-    x0, x1 = 820, 60
-    k = (x0 - x1) / sum(W_)
+    x0, x1 = 50, 806
+    k = (x1 - x0) / sum(W_)
     X = [x0]
-    for w_ in W_: X.append(X[-1] - w_ * k)
+    for w_ in W_: X.append(X[-1] + w_ * k)
     d1 = f'1.{start[1]}.{start[0]}'
-    b.step(f'מציירים ציר זמן, מימין לשמאל. מתחילים לספור ביום שבו הנכס זמין לשימוש: {d1}.', keys[1]).ln(x0 + 16, y, x1 - 10, y, NAVY, 3.2).ln(x0, y - 11, x0, y + 11, RED, 4).w(x0 - 22, y + 62, d1, 15, RED, 'c')
-    b.step(f'ועוצרים ביום המכירה: {end_lab}.', keys[2] if len(keys) > 2 else ()).ln(x1, y - 11, x1, y + 11, RED, 4).w(x1 + 24, y + 62, end_lab, 15, RED, 'c')
+    b.step(f'מציירים ציר זמן, משמאל לימין. החץ מראה לאן הזמן מתקדם. מתחילים לספור ביום שבו הנכס זמין לשימוש: {d1}.', keys[1])
+    AXL(b, x0 - 16, x1 + 50, y).ln(x0, y - 11, x0, y + 11, RED, 4).w(x0 + 22, y + 62, d1, 15, RED, 'c')
+    b.step(f'ועוצרים ביום המכירה: {end_lab}.', keys[2] if len(keys) > 2 else ()).ln(x1, y - 11, x1, y + 11, RED, 4).w(x1 - 10, y + 62, end_lab, 15, RED, 'c')
     b.step('מסמנים את סוף כל שנה, 31.12. בין הסימנים נמצאות השנים.')
     for x in X[1:-1]: b.ln(x, y - 8, x, y + 8, NAVY, 3)
     for i, (yr, m) in enumerate(P_): b.w((X[i] + X[i + 1]) / 2, y - 14 if k * W_[i] < 60 else y - 12, str(yr), 14, GREY, 'c')
@@ -470,7 +491,7 @@ def ARCS(b, start, end, annual, cost, life, y=190, page=0, end_lab='', keys=((),
         if m == 12:
             b.step(f'{"השנים המלאות" if len(full) > 1 else "שנה מלאה"}, {f"{P_[full[0]][0]} עד {P_[full[-1]][0]}" if len(full) > 1 else yr}: {f2(annual)}{" בכל שנה" if len(full) > 1 else ""}.')
             for j in full:
-                b.arc(X[j] - 3, y - 30, X[j + 1] + 3, y - 30, h).w((X[j] + X[j + 1]) / 2, y - 30 - h - 9, f2(annual), min(17, 17 * (k * W_[j] - 8) / tw(f2(annual), 17)), BLU, 'c').w((X[j] + X[j + 1]) / 2, y + 28, '12', 14, GREY, 'c')
+                b.arc(X[j] + 3, y - 30, X[j + 1] - 3, y - 30, h).w((X[j] + X[j + 1]) / 2, y - 30 - h - 9, f2(annual), min(17, 17 * (k * W_[j] - 8) / tw(f2(annual), 17)), BLU, 'c').w((X[j] + X[j + 1]) / 2, y + 28, '12', 14, GREY, 'c')
                 done.add(j)
         else:
             HM = ' ינואר פברואר מרץ אפריל מאי יוני יולי אוגוסט ספטמבר אוקטובר נובמבר דצמבר'.split(' ')
@@ -478,7 +499,7 @@ def ARCS(b, start, end, annual, cost, life, y=190, page=0, end_lab='', keys=((),
             wh = f'הנכס הגיע ב-{d1}, ולכן {HM[a_]} כבר נספר' if yr == start[0] else f'הנכס נמכר ב-{end_lab}, ולכן {HM[z_]} הוא החודש האחרון שנספר'
             part = {3: 'רבע שנה', 4: 'שליש שנה', 6: 'חצי שנה', 8: 'שני שלישים של שנה', 9: 'שלושה רבעים של שנה'}[m]
             b.step(f'שנת {yr}: {wh}. מ{HM[a_]} עד {HM[z_]}: {m} חודשים מתוך 12, כלומר {part}. {f2(annual)} × {m / 12:g} = {f2(v)}.')
-            b.arc(X[i] - 3, y - 30, X[i + 1] + 3, y - 30, h, AMB).w((X[i] + X[i + 1]) / 2, y - 30 - h - 9, f2(v), min(17, 17 * (k * W_[i] - 4) / tw(f2(v), 17)), AMB, 'c').w((X[i] + X[i + 1]) / 2, y + 28, f'{m}', 14, GREY, 'c')
+            b.arc(X[i] + 3, y - 30, X[i + 1] - 3, y - 30, h, AMB).w((X[i] + X[i + 1]) / 2, y - 30 - h - 9, f2(v), min(17, 17 * (k * W_[i] - 4) / tw(f2(v), 17)), AMB, 'c').w((X[i] + X[i + 1]) / 2, y + 28, f'{m}', 14, GREY, 'c')
         run += v
     A_ = annual * tot / 12
     pr = [annual * m / 12 for _, m in P_]
