@@ -64,3 +64,6 @@
 .band.wfex{margin:0 0 28px;font-size:21px;line-height:1.4}
 .dtl.lr .tltime,.dtl.lr .tlrow{direction:ltr}.dtl.lr .tltime span,.dtl.lr .tly>*{direction:rtl}.dtl.lr .tltime i{border-top-color:#1b2d55;border-top-width:3px;margin-right:12px}
 .dtl.lr .tltime i::after{left:auto;right:-13px;top:-10.5px;border:9px solid transparent;border-left:15px solid #1b2d55;border-right:0}
+.sumt{width:100%}.sumt th,.sumt td{padding:3px 12px;height:29px}.sumt .smh td{background:#e8f1ea;color:#167a43;font-weight:800;height:26px}.sumt .smf td{font-weight:800;background:#fff8e2}
+.sumt .smv b{display:inline-block;min-width:44px;text-align:center;font-size:1.18em}.sumt .smv .pl{color:#1f4fb8}.sumt .smv .mi{color:#c0392b}.sumt .smi{font-weight:700}
+.sumt{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(27,45,85,.1)}#s-gap .sg th:nth-child(n+3){padding-right:20px}

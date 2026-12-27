@@ -159,7 +159,7 @@ STOPS = {
  'emek': {'ירידה במלאי': 'המלאי ירד. האם גם הסימן במינוס? חושבים רגע לפני שממשיכים.'},
  'tzeelon': {'עלייה בחייבים': 'החייבים עלו. נכס או התחייבות, ומה הסימן?', 'עלייה בספקים': 'גם הספקים עלו. האם הסימן זהה לסימן של החייבים?'},
  'shaked': {'הוצאות פחת': 'החברה הפסידה. האם הפחת עדיין בפלוס?'},
- 'bal': {'הוצאות משולמות מראש': 'היתרה עלתה. האם נכנס כסף או יצא?', 'ספקים': 'גם כאן היתרה עלתה. האם גם הפעם במינוס?'},
+ 'bal': {'הוצאות מראש': 'היתרה עלתה. האם נכנס כסף או יצא?', 'ספקים': 'גם כאן היתרה עלתה. האם גם הפעם במינוס?'},
  'b1': {'הוצאות לשלם': 'ההוצאות לשלם עלו. נכס או התחייבות, ומה הסימן?'},
  'ester': {'ירידה בלקוחות': 'לאיזה טור, ובאיזה סימן?', 'רכישת השקעות למסחר': 'השקעות למסחר. לאיזה טור?'},
  'yyerak': {'sale': 'לפני שמחשבים: הקונה שילם יותר מן הערך בספרים, או פחות?', 'neutral': 'הרווח הזה כבר בתוך הרווח הנקי. מה הסימן של הנטרול?', 'invest': 'ארבעה מספרים: 150,000, 60,000, 40,000 ו-100,000. איזה מהם נכנס להשקעה?'},
@@ -206,7 +206,7 @@ def CF(b, title, rows, tot, total, y=8, rh=None, page=0, t0=None, one=0, cue='ל
     op = 'שוטפת' in tot   # the operating activity: the profit, and then only adjustments to it
     rh = rh or min(48, max(33, 400 / (n + 1)))
     (b.page if page else b.step)(t0 or ('פותחים טבלה. בשורה הראשונה הרווח, וכל שורה אחריה היא התאמה לרווח. רק השורה האחרונה היא התזרים.' if op else 'פותחים טבלה. שורה לכל נתון, ובסוף הסכום.'), u0)
-    T = b.table(12, y, 856, title, [(i, '', '') for i in range(n)] + [('t', tot, 'tot')], rh, 17, cols=[(445, cue), (252, col or ('רווח והתאמות' if op else 'בתזרים')), (88, 'עד כאן')])
+    T = b.table(12, y, 856, title, [(i, '', '') for i in range(n)] + [('t', tot, 'tot')], rh, 17, cols=[(445, cue), (252, col or ('רווח והתאמות' if op else 'הסכום')), (88, 'עד כאן')])
     run = 0
     for i, (lab, v, why, s1, s2, *k) in enumerate(rows):
         k = k[0] if k else ()
@@ -453,6 +453,32 @@ def SALE(b, cost, acc, price, y=8, page=0, keys=((), (), ()), acc_say=None, t0=N
 def AXL(b, x0, x1, y, w=3.4):
     """A time axis: from left to right, with an arrow head where time goes on."""
     return b.ln(x0, y, x1, y, NAVY, w).ln(x1 - 17, y - 10, x1, y, NAVY, w).ln(x1 - 17, y + 10, x1, y, NAVY, w)
+
+
+def FLOWH(b, profit, y=30, tmp=1, keys=(), say='מתחילים תמיד מן הרווח הנקי: {p}. ממנו עוברים דרך ההתאמות, ומגיעים לתזרים מפעילות שוטפת.'):
+    """The way of the indirect approach: the net profit, the adjustments, the cash flow. It is drawn first, and leaves with the next click."""
+    b.step(say.format(p=f2(profit)), keys, tmp)
+    for x, w_, t, v, c in ((752, 200, 'רווח נקי', f2(profit), NAVY), (482, 200, 'התאמות לרווח', '?', AMB), (166, 292, 'תזרים מפעילות שוטפת', '?', GRN)):
+        BOX(b, x - w_ / 2, y, w_, 84, c); b.w(x, y + 33, t, 18.5, c, 'c').w(x, y + 67, v, 22, c, 'c')
+    return b.arr(646, y + 42, 590, y + 42, 0, NAVY).arr(376, y + 42, 320, y + 42, 0, NAVY)
+
+
+def CASE(b, y, nm, q, title, keys, till='בקופה, השנה'):
+    """One case of the ladder: the net profit, one item, and the cash flow."""
+    X = (500, 330, 130)
+    p_, c_ = q[3], q[4]
+    a = c_ - p_
+    tot = 200000 + a
+    b.step(f'{nm}: {q[0]}. מתחילים ברווח הנקי: 200,000.', keys)
+    T = b.table(12, y, 856, title, [('n', '', ''), ('a', '', ''), ('t', 'תזרים מפעילות שוטפת', 'tot')], 43, 17.5, cols=list(zip(X, ('בתוך הרווח', till, 'הסכום'))))
+    b.w(854, T['n'], 'רווח נקי', 18, NAVY).w(X[2], T['n'], '200,000', 19, NAVY, 'c')
+    col = lambda v: GREY if v == 0 else BLU if v > 0 else RED
+    b.step(q[5]).w(854, T['a'], q[0], 18, NAVY).w(X[0], T['a'], sg(p_), 18, col(p_), 'c')
+    b.step(q[6]).w(X[1], T['a'], sg(c_), 18, col(c_), 'c')
+    b.stop('צריך להתאים את הרווח? ואם כן, בפלוס או במינוס?', (), X[2], T['a'] + 2)
+    b.step(q[7]).w(X[2], T['a'], 'אין התאמה' if a == 0 else aj(a, 1), 17 if a == 0 else 19, GRN if a == 0 else col(a), 'c')
+    b.step((f'200,000 {"+" if a > 0 else "-"} {f2(abs(a))} = {f2(tot)}.' if a else 'הרווח הנקי כבר שווה לכסף.') + f' התזרים מפעילות שוטפת: {f2(tot)}.').w(X[2], T['t'], f2(tot), 20, GRN, 'c').dbl(X[2], T['t'] + 5, f2(tot), 20)
+    return tot
 
 
 def ARCS(b, start, end, annual, cost, life, y=190, page=0, end_lab='', keys=((), ()), scrap=0, tail=1):

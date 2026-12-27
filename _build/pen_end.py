@@ -42,7 +42,7 @@ def fly5(b):
         side = [x for x in (s_.get('sd') or {}).get('h', [])]
         for x in side + s_['h']:
             if x[0] != 'w': continue
-            one = re.fullmatch(r'\(?(\d[\d,.]*%?)\)?', x[3])
+            one = re.fullmatch(r'[(+]?(\d[\d,.]*%?)\)?', x[3])
             for v in [one[1]] if one else [m.rstrip(',') for m in dg(x[3])]:
                 if v in seen and not any(v in KV[u] and (u, v) not in flown for u in now): continue
                 long_ = len(re.sub(r'\D', '', v)) > 2

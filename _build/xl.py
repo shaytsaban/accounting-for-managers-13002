@@ -27,6 +27,7 @@ def AR(fr, to, o, x):
 
 def _num(v):
     if isinstance(v, str) and re.fullmatch(r'-?\d[\d,]*(\.\d+)?%', v): return v   # a rate is laid out like a number
+    if LESSON == 5 and isinstance(v, str) and re.fullmatch(r'\+\d[\d,]*', v): return v   # an adjustment upwards is laid out like a number
     if isinstance(v, bool) or not isinstance(v, (int, float)): return None
     r = round(v)
     s = f'{abs(v):,.2f}' if abs(v - r) > 1e-9 else f'{abs(r):,}'
