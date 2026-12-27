@@ -5,9 +5,9 @@ sys.path.insert(0, H)
 R = lambda f: open(os.path.join(H, f), encoding='utf8').read()
 MODE = 'deck'
 LESSON = int(os.environ.get('LESSON', '1'))
-FILES = {1: ('frame.py', 'content_a.py', 'content_t.py', 'content_b.py', 'content_c.py'), 2: ('frame.py', 'xl.py', 'l2_a.py', 'l2_b.py', 'l2_c.py'), 3: ('frame.py', 'xl.py', 'l3_a.py', 'l3_b.py', 'l3_c.py'), 4: ('frame.py', 'xl.py', 'l4_a.py', 'l4_b.py', 'l4_c.py'), 5: ('frame.py', 'xl.py', 'l5_a.py', 'l5_b.py', 'l5_c.py'), 6: ('frame.py', 'xl.py', 'l6_a.py', 'l6_b.py', 'l6_c.py')}
+FILES = {1: ('frame.py', 'content_a.py', 'content_t.py', 'content_b.py', 'content_c.py'), 2: ('frame.py', 'xl.py', 'l2_a.py', 'l2_b.py', 'l2_c.py'), 3: ('frame.py', 'xl.py', 'l3_a.py', 'l3_b.py', 'l3_c.py'), 4: ('frame.py', 'xl.py', 'l4_a.py', 'l4_b.py', 'l4_c.py'), 5: ('frame.py', 'xl.py', 'pen_rec.py', 'l5_a.py', 'l5_b.py', 'l5_c.py'), 6: ('frame.py', 'xl.py', 'pen_rec.py', 'l6_a.py', 'l6_b.py', 'l6_c.py', 'pen.py', 'l6_pen_a.py', 'l6_pen_b.py', 'l6_terms.py', 'l6_gags.py', 'pen_end.py')}
 for f in FILES[LESSON]:
-    exec(R(f))
+    exec(compile(R(f), f, "exec"))
 
 SEC = '<span class="n">2027</span>א'
 
@@ -39,7 +39,8 @@ def render(s, total):
                 f'<div class="kick" style="color:#ffb199"><span>חלק <span class="n">{n}</span> מתוך <span class="n">{total}</span> · {TX(when)}</span></div><div class="pd-h">{s["h"]}</div><div class="pd-q">{TX(s["q"])}</div>{note}'
                 f'<div class="pd-cols"><div class="pd-box"><b>מה נעשה בחלק הזה</b><ul>{"".join("<li>" + TX(x) + "</li>" for x in s["learn"])}</ul></div></div></div></section>')
     kick = f'<div class="kick"><span>{TX(s["kick"])}</span></div>' if s.get('kick') else ''
-    return f'<section class="slide {s["cls"]}" id="{s["id"]}" data-title="{re.sub("<[^>]+>", "", s["title"])}">{kick}<h2>{TX(s["h"])}</h2>{s["body"]}</section>'
+    bk = f' data-bk="{s["bk"]}"' if s.get('bk') else ''   # lessons 5 and 6: the pencil board of this slide
+    return f'<section class="slide {s["cls"]}" id="{s["id"]}"{bk} data-title="{re.sub("<[^>]+>", "", s["title"])}">{s.get("pre", "")}{kick}<h2>{TX(s["h"])}</h2>{s["body"]}</section>'
 
 
 NCALC = sum(1 for s in SL if s['id'].startswith('c-'))
@@ -48,7 +49,7 @@ NSELF = sum(s['id'].startswith('h-v') and 'class="mc"' in s['body'] for s in SL)
 NPREP -= NSELF
 NEXT_H, NEXT_P = META['next_h'], META['next_p']
 NCHK = sum(s['body'].count('class="ansb"') for s in SL)
-CNT = dict(NX=globals().get('NX', [0])[0], NPREP=NPREP, NSELF=NSELF, NCALC=NCALC, NCHK=NCHK, NMC=sum(s['body'].count('class="mc"') for s in SL), NLIVE=globals().get('NLIVE', [0])[0])
+CNT = dict(NX=globals().get('NX', [0])[0], NPREP=NPREP, NSELF=NSELF, NCALC=NCALC, NCHK=NCHK, NMC=sum(s['body'].count('class="mc"') for s in SL), NLIVE=globals().get('NLIVE', [0])[0], NBD=globals().get('NBD', 0))
 slides_html = '\n'.join(filter(None, (render(s, TOTAL_PARTS) for s in SL)))
 
 fonts = R('shell/fonts.css')
@@ -58,8 +59,8 @@ gj = json.dumps(G, ensure_ascii=False)
 js = f'const COURSE={json.dumps(COURSE, ensure_ascii=False)};const LESSON={LESSON};\nconst G={gj};\n' + R('deck.js') + '\n' + R('calcs.js') + ('\n' + R('xlengine.js') + '\n' + R('live.js') if LESSON >= 2 else '')
 title = f'{COURSE} | שיעור {LESSON} | {META["title"]}'
 html = (f'<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{title}</title>\n<style>\n'
-        + fonts + base + R('deck.css') + (R('live.css') if LESSON >= 2 else '') + '</style>\n</head>\n<body>\n<div class="stage" id="stage">\n' + slides_html + '\n' + tail
-        + '<script>\n(function(){\n' + js + '\n})();\n</script>\n</body>\n</html>\n')
+        + fonts + base + R('deck.css') + (R('live.css') if LESSON >= 2 else '') + globals().get('EXTRA_CSS', '') + '</style>\n</head>\n<body>\n<div class="stage" id="stage">\n' + slides_html + '\n' + tail
+        + '<script>\n(function(){\n' + js + '\n})();\n</script>\n' + globals().get('EXTRA_JS', '') + '</body>\n</html>\n')
 
 for bad in ('—', '־'):
     assert bad not in html, 'forbidden character ' + bad
@@ -68,7 +69,7 @@ os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'presentation.html'), 'w', encoding='utf8').write(html)
 
 # every class used in the markup or in the scripts needs a CSS rule
-css = fonts + base + R('deck.css') + R('live.css')
+css = fonts + base + R('deck.css') + R('live.css') + globals().get('EXTRA_CSS', '')
 used = set()
 for m in re.finditer(r'class="([^"]+)"', slides_html + tail + R('deck.js') + R('calcs.js') + R('live.js')):
     for c in m.group(1).split():

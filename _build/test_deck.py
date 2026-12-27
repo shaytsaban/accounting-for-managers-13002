@@ -1,5 +1,5 @@
 # Headless test: inject a script into a copy of the deck, read the JSON from data-test in the dumped DOM.
-# Usage: python3 test_deck.py [path to presentation.html]
+# Usage: python3 test_deck.py [path to presentation.html] [json with a ready result]
 import json, os, re, shutil, subprocess, sys, tempfile
 H = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(H, '..', 'lectures', 'lecture-1', 'presentation.html')
@@ -113,21 +113,25 @@ R.links=[...document.querySelectorAll('.lnk[data-go]')].filter(b=>!document.getE
 document.documentElement.setAttribute('data-test',JSON.stringify(R));
 })();
 '''
-html = open(SRC, encoding='utf8').read()
-# expose the deck object to the test
-html = html.replace('window.__deck={', 'window.__deckT={G,')
-inj = '<script>window.__ALT=' + json.dumps(ALT, ensure_ascii=False) + ';' + TEST + '</script></body>'
-html = html.replace('</body>', inj)
-d = tempfile.mkdtemp(dir=os.environ.get('TMPDIR'))
-p = os.path.join(d, 't.html')
-open(p, 'w', encoding='utf8').write(html)
-out = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-sandbox', f'--user-data-dir={d}/prof', '--window-size=1280,764', '--virtual-time-budget=60000', '--dump-dom', 'file://' + p], capture_output=True, text=True, timeout=300).stdout
-shutil.rmtree(d, ignore_errors=True)
-m = re.search(r'<html[^>]*data-test="([^"]*)"', out)
-if not m:
-    print('NO RESULT'); print(out[:400]); sys.exit(1)
-import html as hh
-R = json.loads(hh.unescape(m.group(1)))
+# a second argument is a file with the raw result of TEST, taken by a browser that is already running (much faster on a deck with boards)
+if len(sys.argv) > 2:
+    R = json.load(open(sys.argv[2], encoding='utf8'))
+else:
+    html = open(SRC, encoding='utf8').read()
+    # expose the deck object to the test
+    html = html.replace('window.__deck={', 'window.__deckT={G,')
+    inj = '<script>window.__ALT=' + json.dumps(ALT, ensure_ascii=False) + ';' + TEST + '</script></body>'
+    html = html.replace('</body>', inj)
+    d = tempfile.mkdtemp(dir=os.environ.get('TMPDIR'))
+    p = os.path.join(d, 't.html')
+    open(p, 'w', encoding='utf8').write(html)
+    out = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-sandbox', f'--user-data-dir={d}/prof', '--window-size=1280,764', '--virtual-time-budget=60000', '--dump-dom', 'file://' + p], capture_output=True, text=True, timeout=300).stdout
+    shutil.rmtree(d, ignore_errors=True)
+    m = re.search(r'<html[^>]*data-test="([^"]*)"', out)
+    if not m:
+        print('NO RESULT'); print(out[:400]); sys.exit(1)
+    import html as hh
+    R = json.loads(hh.unescape(m.group(1)))
 FAIL = 0
 print('slides', R['count'], 'openers', R['opener'], 'reveal items', R['st'], 'mc', R['mcN'], 'calcs', R['calcN'], 'walk', R['walked'])
 print('errors', R['errors'])
