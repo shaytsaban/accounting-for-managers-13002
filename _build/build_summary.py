@@ -216,6 +216,7 @@ table.map{width:100%;border-collapse:collapse;font-size:10.4pt}
 .sgf{display:none}
 table.sg{width:100%;border-collapse:collapse;font-size:10.4pt;table-layout:fixed}
 .sumt td b{display:inline-block;min-width:8mm;text-align:center}.sumt .smh td{background:#e8f1ea;color:#167a43;font-weight:700}
+.solr{width:100%;border-collapse:collapse;font-size:10.6pt;margin:1mm 0;break-inside:avoid}.solr td,.solr th{border-bottom:.2mm solid var(--line);padding:.6mm 2mm;text-align:right}.solr th{background:#f1ede2;font-weight:700}.solr .v{text-align:center;white-space:nowrap}.solr .net td{background:#dcf5e6;font-weight:700}.solr .sbt td{background:#eef2ff;font-weight:700}
 .solt{width:100%;border-collapse:collapse;font-size:10.8pt}.solt td,.solt th{border-bottom:.2mm solid var(--line);padding:.5mm 2mm;text-align:right}.solt .n{text-align:left;white-space:nowrap;width:26mm;padding-left:8mm}.solt .net td{background:#dcf5e6;font-weight:700}.solt .first td{font-weight:700}
 .sg td,.sg th{border-bottom:.2mm solid #e1ddd2;padding:.4mm 1.5mm}
 .sg tr.sgh th{background:#f2efe7;font-weight:700;text-align:center}.sg tr.sgh th:first-child{text-align:right}

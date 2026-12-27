@@ -202,10 +202,10 @@ def BOX(b, x, y, w, h, c=NAVY):
     return b.ln(x, y, x + w, y, c, 3).ln(x + w, y, x + w, y + h, c, 3).ln(x + w, y + h, x, y + h, c, 3).ln(x, y + h, x, y, c, 3)
 
 
-def AXIS(b, y, mx=2, st=.5, x0=70, x1=800, t='מציירים ציר, ומסמנים עליו את 1. בערך הזה הנכסים השוטפים שווים לחובות הקרובים.'):
+def AXIS(b, y, mx=2, st=.5, x0=70, x1=800, t='מציירים ציר, ומסמנים עליו את 1. בערך הזה הנכסים השוטפים שווים להתחייבויות השוטפות.'):
     """The number line of a ratio: 0 on the left, and 1 marked. Returns the place of a value."""
     X = lambda v: x0 + (x1 - x0) * v / mx
-    b.step(t).ln(x0, y, x1 + 26, y, NAVY, 3)
+    b.step(t).ln(x0, y, x1 + 34, y, NAVY, 3).ln(x1 + 19, y - 9, x1 + 34, y, NAVY, 3).ln(x1 + 19, y + 9, x1 + 34, y, NAVY, 3)
     v = 0
     while v <= mx + 1e-9:
         one = abs(v - 1) < 1e-9
@@ -328,16 +328,17 @@ def LEGS(b, legs, y=52):
 
 
 LROWS = [('s', 'מכירות', ''), ('c', 'עלות המכירות', ''), ('g', 'רווח גולמי', 'sub'), ('m', 'מכירה ושיווק', ''), ('a', 'הנהלה וכלליות', ''), ('o', 'רווח תפעולי', 'sub'), ('f', 'הוצאות מימון', ''),
-         ('p', 'רווח לפני מסים', 'sub'), ('t', 'מסים על ההכנסה', ''), ('n', 'רווח נקי', 'tot')]
+         ('p', 'רווח לפני מס', 'sub'), ('t', 'מסים על ההכנסה', ''), ('n', 'רווח נקי', 'tot')]
 
 
-def LADDER(b, d, u, margins='gon', merged=False, say=None):
+def LADDER(b, d, u, margins='gon', merged=False, say=None, till=None):
     """The income statement, a line per click, and then the margins beside it. d: sales, cost, selling, general, finance, tax. merged: one line of operating expenses."""
     say = say or {}
     s_, c, m, a, f, t = d
     rows = [r for r in LROWS if not (merged and r[0] == 'a')]
     if merged: rows = [(k, 'הוצאות תפעוליות' if k == 'm' else l, kd) for k, l, kd in rows]
-    b.step(say.get('0', 'מציירים את הסולם של דוח רווח והפסד. עדיין בלי מספרים.'))
+    if till: rows = rows[:[r[0] for r in rows].index(till) + 1]   # a question about the operating profit stops there
+    b.step(say.get('0', 'מציירים את הסעיפים של דוח רווח והפסד, לפי הסדר. עדיין בלי מספרים.'))
     T = b.table(470, 8, 398, 'דוח רווח והפסד', rows, 43 if merged else 36, 17)
     X = 540
     put = lambda k, t_, c_=NAVY: b.w(X, T[k], t_, 17.5, c_, 'c')
@@ -349,7 +350,7 @@ def LADDER(b, d, u, margins='gon', merged=False, say=None):
     b.step(say.get('s', f'השורה הראשונה: מכירות, {f2(s_)}.'), [u[0]]); put('s', f2(s_))
     b.step(say.get('c', f'מפחיתים את עלות המכירות, {f2(c)}. הוצאה נכתבת בסוגריים.'), [u[1]]); put('c', f'({f2(c)})')
     g = s_ - c
-    sub('g', f'{f2(s_)} - {f2(c)} = {f2(g)}', say.get('g', 'מה שנשאר הוא הרווח הגולמי.'))
+    sub('g', f'{f2(s_)} - {f2(c)} = {f2(g)}', say.get('g', 'התוצאה היא הרווח הגולמי.'))
     if merged:
         b.step(say.get('m', f'מפחיתים את ההוצאות התפעוליות, {f2(m + a)}.'), [u[2]]); put('m', f'({f2(m + a)})')
         o = g - m - a
@@ -359,28 +360,28 @@ def LADDER(b, d, u, margins='gon', merged=False, say=None):
         b.step(say.get('a', f'הוצאות הנהלה וכלליות: {f2(a)}.'), [u[3]]); put('a', f'({f2(a)})')
         o = g - m - a
         sub('o', f'{f2(g)} - {f2(m)} - {f2(a)} = {f2(o)}', say.get('o', 'הגענו לרווח התפעולי: הרווח מן העסק עצמו, לפני מימון ומסים.'))
-    b.step(say.get('f', f'הוצאות מימון, {f2(f)}: הריבית למלווים.'), [u[-2]]); put('f', f'({f2(f)})')
-    sub('p', f'{f2(o)} - {f2(f)} = {f2(o - f)}', say.get('p', 'רווח לפני מסים.'))
-    b.step(say.get('t', f'מסים על ההכנסה: {f2(t)}.'), [u[-1]]); put('t', f'({f2(t)})')
     n = o - f - t
-    sub('n', f'{f2(o - f)} - {f2(t)} = {f2(n)}', say.get('n', 'השורה האחרונה: הרווח הנקי. זה מה שנשאר לבעלים.'), GRN)
-    nm = dict(g=('שיעור גולמי', g, 'הרווח הגולמי'), o=('שיעור תפעולי', o, 'הרווח התפעולי'), n=('שיעור נקי', n, 'הרווח הנקי'))
+    if not till:
+        b.step(say.get('f', f'מפחיתים את הוצאות המימון, {f2(f)}.'), [u[-2]]); put('f', f'({f2(f)})')
+        sub('p', f'{f2(o)} - {f2(f)} = {f2(o - f)}', say.get('p', 'התוצאה היא הרווח לפני מס.'))
+        b.step(say.get('t', f'מפחיתים את המסים על ההכנסה, {f2(t)}.'), [u[-1]]); put('t', f'({f2(t)})')
+        sub('n', f'{f2(o - f)} - {f2(t)} = {f2(n)}', say.get('n', 'השורה האחרונה בדוח: הרווח הנקי.'), GRN)
+    nm = dict(g=('שיעור רווח גולמי', g, 'הרווח הגולמי'), o=('שיעור רווח תפעולי', o, 'הרווח התפעולי'), n=('שיעור רווח נקי', n, 'הרווח הנקי'))
     for j, k in enumerate(margins):
         lab, v_, full = nm[k]
         res = pc(v_ / s_)
-        y = T[k] - 6 if k != 'n' else T[k] - 16
+        y = T[k] - (22 if merged and k == 'g' else 6 if k != 'n' else 16)
         b.step(say.get('r' + k, f'{full} חלקי המכירות: {f2(v_)} חלקי {f2(s_)} שווה {res}.' + (' המכנה הוא תמיד המכירות.' if not j else '')), [u[0]])
         b.fe(12, y, f2(v_), f2(s_), res, 17, ring=True, a='l')
-        if merged: b.w(b.xr + 24, y + 7, lab.split(' ')[1], 14.5, NAVY, 'l')
-        else: b.cap(16, y - 38, lab, 13.5, NAVY, 'l')
+        b.cap(16, y - 38, lab, 13.5, NAVY, 'l')
     return T
 
 
 def EFFECT(b, items, wide=False):
     """Which margin moves when one line of the statement moves. items: (head, line key, +1 / -1 of the figure, (gross, operating, net), [said of the line, said of the margins], keys)."""
-    b.step('מציירים את הסולם. שלושת הרווחים מסומנים: גולמי, תפעולי, נקי.')
+    b.step('כותבים את הסעיפים של דוח רווח והפסד, לפי הסדר. שלושת הרווחים מסומנים: רווח גולמי, רווח תפעולי ורווח נקי.')
     rows = [r for r in LROWS if r[0] != 'p']
-    T = b.table(560, 8, 308, 'הסולם', rows, 42, 17.5)
+    T = b.table(560, 8, 308, 'דוח רווח והפסד', rows, 42, 17.5)
     n = len(items)
     w_ = 520 / n
     X = [540 - w_ * (i + .5) for i in range(n)]
@@ -405,6 +406,37 @@ def EFFECT(b, items, wide=False):
                 b.w(x + 14, T[q], 'עולה' if d_ > 0 else 'יורד', 16, BLU if d_ > 0 else RED, 'c')
                 (b.up if d_ > 0 else b.down)(x - 26, T[q] - 6, BLU if d_ > 0 else RED, 26)
     return T
+
+
+def BAL(b, y, assets, lia, t0='מציירים את המאזן בשתי עמודות, כמו במחברת: הנכסים מימין, ההתחייבויות וההון העצמי משמאל.', rh=36, note='', calc=None):
+    """The balance sheet in two columns, as in the course notebook: equity completes the left column to the total of the assets.
+    assets: (total, said, keys). lia: [(label, value, said, keys, kind)], the last one is the equity and its value is the complement."""
+    tot, sayA, kA = assets
+    n = len(lia)
+    b.step(t0)
+    TA = b.table(450, y, 418, 'נכסים', [(i, '', '') for i in range(n)] + [('t', 'סך הנכסים', 'tot')], rh)
+    TL = b.table(12, y, 418, 'התחייבויות והון עצמי', [(i, it[0], it[4] if len(it) > 4 else '') for i, it in enumerate(lia)] + [('t', 'סך ההתחייבויות וההון העצמי', 'tot')], rh)
+    XA_, XL_ = 520, 74
+    b.step(sayA, kA).w(XA_, TA['t'] - 1, f2(tot), 19, BLU, 'c')
+    if note: b.w(659, y + 34 + rh * n / 2 + 6, note, 16, GREY, 'c')
+    b.step(f'נכסים = התחייבויות והון עצמי. לכן גם העמודה השמאלית מסתכמת ב-{f2(tot)}.').w(XL_, TL['t'] - 1, f2(tot), 19, BLU, 'c')
+    s_ = 0
+    for i, it in enumerate(lia[:-1]):
+        sub_ = len(it) > 4 and it[4] == 'sub'
+        b.step(it[2], it[3]).w(XL_, TL[i], f2(it[1]), 18, RED, 'c')
+        if sub_: b.dbl(XL_, TL[i] + 4, f2(it[1]), 18)
+        s_ = it[1] if sub_ else s_ + it[1]
+    e = lia[-1]
+    assert e[1] == tot - s_, (b.key, e)
+    yc = y + 34 + rh * (n + 1) + 34
+    b.step(e[2], e[3]).w(860, yc, f'המשלים ל-{f2(tot)}:', 19, NAVY).w(640, yc, f'{f2(tot)} - {f2(s_)} = {f2(e[1])}', 20, GRN).w(XL_, TL[n - 1], f2(e[1]), 18, GRN, 'c').circ(XL_, TL[n - 1] - 7, tw(f2(e[1]), 18) / 2 + 16, 17, GRN)
+    return yc
+
+
+def TWOCO(b, y, heads, rows, rh=62, title='באלפי ש״ח', X=(400, 150), t0='מציירים טבלה: שורה לכל נתון, ועמודה לכל חברה.', z=18):
+    """Two companies side by side in a table. rows: (key, label, kind). Returns the base line of each row."""
+    b.step(t0)
+    return b.table(12, y, 856, title, rows, rh, z, cols=[(X[0], heads[0]), (X[1], heads[1])]), X
 
 
 def CLAIMS(b, items, pages=None, t0='כותבים את הטענות על הלוח. נבדוק אותן אחת אחת.', yes='נכונה', no='שגויה', lead='טענה'):

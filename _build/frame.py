@@ -248,7 +248,8 @@ def _est(e, fs=46):
     """Rough height of one solution block in the answer column, used to decide where a long solution continues."""
     h = 42
     for p in e[2]:
-        if p.startswith('<div class="ttw'):
+        if p.startswith('<table class="solr'): h += 40 + 39 * (p.count('<tr') - 1)   # a solution table, a line a row
+        elif p.startswith('<div class="ttw'):
             h += 112 + 13 * p.count('class="li"') + (24 if 'class="tth"' in p else 0)
         else:
             h += (len(re.sub(r'\\\\f\\{|\\$', '', p)) // fs + 1) * 30 + 4

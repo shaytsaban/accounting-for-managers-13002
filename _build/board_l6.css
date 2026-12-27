@@ -1,0 +1,11 @@
+/* Lesson 6: the solutions of the choice questions as tables, as in the course notebook */
+.solr{width:100%;border-collapse:collapse;font-size:18.5px;background:#fff;margin:6px 0}
+.solr td,.solr th{padding:5px 10px;border-bottom:1px solid #e6e1d6;text-align:right;line-height:1.28;vertical-align:middle}
+.solr th{background:#1b2d55;color:#fff;font-size:17px;font-weight:800;white-space:nowrap}
+.solr .v{text-align:center;white-space:nowrap}
+.solr td:first-child{font-weight:700}
+.solr .sbt td{background:#eef2ff;font-weight:800}.solr .net td{background:#dcf4e4;font-weight:800}
+/* the short examples: many columns, so the table takes the width and the explanation goes under it */
+#s-cex .xsw,#s-qex .xsw,#s-lex .xsw,#s-mex .xsw{display:block}#s-cex .xsc,#s-qex .xsc,#s-lex .xsc,#s-mex .xsc{width:100%}
+#s-cex .sgp,#s-qex .sgp,#s-lex .sgp,#s-mex .sgp{margin-top:12px;min-height:0;padding:10px 20px;font-size:22px}
+#s-cex .sg td,#s-qex .sg td,#s-lex .sg td{height:52px}
