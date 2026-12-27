@@ -54,7 +54,10 @@
 .rcr:not(:has(small)){flex-wrap:nowrap}
 .slide.dark .kick{color:#ffb199!important}
 /* a tip and a "what not to do"; the stages of a long solution above the drawing; a figure that travels from the data to the paper; a stop to think */
-.bdc.tip{border-color:#e0a800;background:#fff9e3}.bdc.not{border-color:#d4381c;background:#fff1ed}
+.bdc.tip{border-color:#e0a800;background:#fff9e3}.bdc.sum{border-color:#c98a13;background:#fff8df}.bdc.sum p+p{margin-top:.35em}
+/* the pencil course: the bar of the deck stays under the board */
+.bdov.pen{bottom:44px;z-index:40;background:#0a1222}body:has(.bdov.pen.open) #stepn{visibility:hidden}
+.bdc.not{border-color:#d4381c;background:#fff1ed}
 .bdl:has(>.bdst){min-width:0}.bdst{display:flex;gap:6px;padding:6px 10px 0;height:52px;width:100%;min-width:0;box-sizing:border-box;flex:none;overflow:hidden;cursor:default}
 .bdst>div{flex:1 0 auto;display:grid;grid-template:auto auto/auto auto;align-content:center;justify-content:center;column-gap:.4em;border:1.5px solid #d3d9e8;border-radius:10px;background:#fff;padding:0 .5em;color:#7a849e;font-weight:700;white-space:nowrap;line-height:1.22}
 .bdst i{grid-row:1/3;align-self:center;font-style:normal;font-weight:900;font-size:.92em;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:50%;background:#dfe4f0;color:#5b6784}.bdst span{grid-column:2;font-size:.94em;align-self:center}.bdst b{grid-column:2;font-weight:900;font-size:1.06em;transition:opacity .45s;direction:rtl}.bdst b:empty{display:none}.bdst div:has(b:empty) span{grid-row:1/3}

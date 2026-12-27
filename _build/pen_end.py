@@ -70,6 +70,42 @@ def fly5(b):
     return n
 
 
+# ---- the pencil course: a slide that has a board gives its place to the board. What stands only on the slide, a definition or a closing rule, goes over to a help card
+STAY = {'s-ind', 's-pr2', 's-wcall'}   # a definition and two summary tables: the slide itself is shown, and the board after it
+SLI = {x['id']: j for j, x in enumerate(SL)}
+LIVES = lambda sl: 'xlq' in sl['body'] or 'class="sheet' in sl['body']
+FROMS = []
+
+
+def pens(b):
+    """The slides of a board, in the order of the deck: 1 = the board is shown in its place, 2 = the same solution goes on, 0 = the slide stays."""
+    o, n = {}, 0
+    for i in sorted(b.sids, key=SLI.get):
+        o[i] = 0 if i in STAY or not b.auto or LIVES(SL[SLI[i]]) else 2 if n else 1
+        n += o[i] == 1
+    return o
+
+
+def from_slides(b):
+    pl = lambda t: re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', t)).strip()
+    have = set(re.findall('[א-ת]{3,}', pl(' '.join([s_['t'] for s_ in b.steps] + [x[3] for s_ in b.steps for x in s_['h'] if x[0] in 'wt'] + [c['t'] + ' ' + c['b'] for c in b.side] + b.story))))
+    cov = lambda t: (lambda w: sum(q in have or q[1:] in have for q in w) / len(w) if w else 1)(re.findall('[א-ת]{3,}', pl(t)))
+    bare = lambda t: re.sub(r'</?(?:span class="term"|button)[^>]*>', '', re.sub(r'<span class="term"[^>]*>(.*?)</span>', r'\1', t))
+    dfs, bds = [], []
+    for i, k in pens(b).items():
+        if not k: continue
+        h = SL[SLI[i]]['body']
+        for n_, p_ in re.findall(r'<b class="dn">(.*?)</b><p>(.*?)</p>', h, re.S):
+            if cov(n_ + ' ' + p_) < .8 and not any(c['k'] == 'dfn' and pl(n_) in c['t'] for c in b.side): dfs.append((pl(n_), bare(p_)))
+        for c_, t_ in re.findall(r'<div class="((?:st )?(?:band|rule|pun)[^"]*)"[^>]*>(.*?)</div>', h, re.S):
+            q = pl(t_)
+            if 'wfex' in c_ or q.startswith(('דוגמה', 'תשובה', 'הערה', 'הדוגמה', 'חברת')) or ('מי ש' in q and 'מקבל' in q) or cov(t_) >= .7: continue
+            bds.append(bare(re.sub(r'^\s*<b>[^<]*:</b>\s*', '', t_)))
+    b.side[:0] = [dict(k='dfn', at=1, t=f'📖 {n_}', b=f'<p>{p_}</p>') for n_, p_ in dfs]
+    if bds: b.side.append(dict(k='sum', at=len(b.steps), t='📌 לזכור', b=''.join(f'<p>{t_}</p>' for t_ in bds)))
+    FROMS.extend([(b.key, 'dfn', n_, pl(p_)) for n_, p_ in dfs] + [(b.key, 'sum', '', pl(t_)) for t_ in bds])
+
+
 OUTB = {}
 NFLY = sum(fly5(b) for b in PBS) if LESSON == 5 else 0
 if LESSON == 5: print('figures that travel', NFLY, 'stops', sum(1 for b in PBS for s_ in b.steps if s_.get('q')), 'boards with stages', sum(hasattr(b, 'stg') for b in PBS))
@@ -139,17 +175,19 @@ for b in PBS:
         s_['u'] = [ids[u] for u in s_['u']]
         if 'fl' in s_: s_['fl'] = [[ids[q[0]] if isinstance(q[0], str) else q[0]] + q[1:] for q in s_['fl']]
         s_['t'] = iso(s_['t'])
+    from_slides(b)
     for c in b.side: c['b'] = iso(c['b'])
     assert all(c['at'] <= N_ for c in b.side), b.key
     OUTB[b.key] = dict(h=b.h, v=[880, 580], base=[], steps=b.steps, side=b.side, big=big, data=data, t0='',
                        g=[dict(zip('nwdem', (iso(x) for x in TMX[k][:5]))) for k in KS])
     if hasattr(b, 'stg'): OUTB[b.key]['stg'] = b.stg
+    PN_ = pens(b)
     for i in b.sids:
         sl = next((x for x in SL if x['id'] == i), None)
         assert sl, (b.key, i)
         assert not sl.get('bk'), i
         sl['bk'] = b.key
-        sl['pre'] = f'<button class="bdb" data-bd="{b.key}"{"" if b.auto else " data-auto=" + chr(34) + "0" + chr(34)}>✏️ {"פותרים בעיפרון" if i[:2] in ("x-", "h-") else "מסבירים בעיפרון"}</button>'
+        sl['pre'] = f'<button class="bdb" data-bd="{b.key}" data-pen="{PN_[i]}"{"" if b.auto else " data-auto=" + chr(34) + "0" + chr(34)}>✏️ {"פותרים בעיפרון" if i[:2] in ("x-", "h-") else "מסבירים בעיפרון"}</button>'
 
 
 def boxes(st):
@@ -190,4 +228,6 @@ NBS = sum(len(b.steps) for b in PBS)
 EXTRA_CSS = R('board.css') + (R('board_l5.css') if LESSON == 5 else R('board_l6.css') if LESSON == 6 else '')
 EXTRA_JS = '<script>window.BD=' + _bt.replace('</', '<\\/') + ';</script>\n<script>\n' + _bj + '</script>\n'
 print('boards', NBD, 'steps', NBS, 'KB', len(_bt) // 1024)
+print('notes taken over from the slides:', len(FROMS))
+for x in FROMS: print('  ', *x, sep=' | ')
 print('slides without a board:', [s['id'] for s in SL if not s.get('bk') and s['kind'] in ('slide', 'q') and 'xslide' not in s['cls']])
