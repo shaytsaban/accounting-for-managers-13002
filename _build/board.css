@@ -69,3 +69,4 @@
 .sumt{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(27,45,85,.1)}#s-gap .sg th:nth-child(n+3){padding-right:20px}
 .solt{width:100%;border-collapse:collapse;font-size:18px}.solt td,.solt th{padding:4px 8px;border-bottom:1px solid #e6e1d6;text-align:right;line-height:1.25}.solt th{background:#f1ede2;font-size:17px}.solt .n{text-align:left;white-space:nowrap;padding-left:14px}.solt .why{color:#4a5673;font-size:17px}
 .solt .first td{background:#fff8e2;font-weight:800}.solt .net td{background:#dcf4e4;font-weight:800;border-top:2px solid #1f9d57}
+#x-mapal .sg td,#x-mapal .sg th,#x-hadars .sg td,#x-hadars .sg th{padding-top:1px;padding-bottom:1px;height:26px;line-height:1.2}
