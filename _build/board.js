@@ -32,6 +32,7 @@ function strokes(p){const k=p[0];
  if(k==='c'){const[,x,y,rx,ry,c]=p;seed=(x*31+y*17|0)%9973+5;const f=.5523,q=n=>wob(n,3);return[{d:`M${x-rx*.35} ${y-ry*1.02}C${q(x-rx*1.1)} ${q(y-ry*.95)} ${q(x-rx*1.12)} ${q(y+ry)} ${x-rx*.05} ${y+ry}C${q(x+rx*1.15)} ${q(y+ry)} ${q(x+rx*1.14)} ${q(y-ry*.98)} ${x-rx*.1} ${y-ry*1.08}C${q(x-rx*.5)} ${y-ry*1.12} ${q(x-rx*.75)} ${y-ry*.9} ${x-rx*.86} ${y-ry*.66}`,c,w:3.4}];}
  if(k==='a'){const[,x1,y1,x2,y2,b,c]=p;const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,cx=mx-dy*b,cy=my+dx*b,an=Math.atan2(y2-cy,x2-cx),h=17,P=q=>`L${(x2-h*Math.cos(an+q)).toFixed(1)} ${(y2-h*Math.sin(an+q)).toFixed(1)}`;return[{d:`M${x1} ${y1}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`,c,w:4},{d:`M${x2} ${y2}${P(.5)}`,c,w:4},{d:`M${x2} ${y2}${P(-.5)}`,c,w:4}];}
  if(k==='l'){const[,x1,y1,x2,y2,c,w,dash]=p;seed=(x1*13+y2*7|0)%9973+5;return[{d:`M${x1} ${y1}Q${wob((x1+x2)/2,4)} ${wob((y1+y2)/2,4)} ${x2} ${y2}`,c,w:w||3.2,dash}];}
+ if(k==='q'){const[,x1,y1,x2,y2,h,c,w]=p;return[{d:`M${x1} ${y1}Q${((x1+x2)/2).toFixed(1)} ${(y1+y2)/2-2*h} ${x2} ${y2}`,c,w:w||3}];}/* an arc over a part of the time axis */
  if(k==='m'){const[,x,y,w,h,c]=p;return[{d:`M${x} ${y+h/2}L${x+w} ${y+h/2}`,c,w:h,mk:1}];}
  if(k==='d'){const[,x,y,s,c,ds]=p;return ds.map(d=>({d,tf:`translate(${x} ${y}) scale(${s})`,c,w:2.6/s,k:s}));}
  return[];}
@@ -111,5 +112,9 @@ document.addEventListener('keydown',e=>{if(ov.classList.contains('open')){const 
  if(e.code==='KeyB'&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const b=document.querySelector('.slide.on [data-bd]');if(b&&b.tagName==='BUTTON'){e.preventDefault();open(b.dataset.bd);}}},true);
 /* a slide that belongs to a finished board opens with its solution shown */
 document.querySelectorAll('.slide[data-bk]').forEach(s=>new MutationObserver(()=>{if(s.classList.contains('on')&&!s.__rv){s.__rv=1;setTimeout(()=>{if(s.classList.contains('on'))reveal(s);},0);}else if(!s.classList.contains('on'))s.__rv=0;}).observe(s,{attributes:true,attributeFilter:['class']}));
+/* the question beside a live sheet grows to use its column, and leaves room under it for the step notes */
+{const fs0=window.__fitSheets;if(fs0)window.__fitSheets=sl=>{const st=document.getElementById('stage'),sr=st.getBoundingClientRect(),k=sr.width/1280||1;
+ sl.querySelectorAll('.xlq:not(.wide):not(.stk) .qr .card.qstem').forEach(q=>{for(const z of [1.4,1.34,1.28,1.22,1.16,1.1,1.05,1]){q.style.zoom=z;if((q.getBoundingClientRect().bottom-sr.top)/k<=505&&q.scrollWidth<=q.clientWidth+1)break;}});fs0(sl);};
+ const on=document.querySelector('.slide.on');if(on&&window.__fitSheets)window.__fitSheets(on);}
 window.__bd={open,close,api:()=>A,keys:Object.keys(BD),fwd,solved,left};
 })();

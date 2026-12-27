@@ -10,7 +10,7 @@ def th_hits(t, keys):
     return out
 
 
-_AR = re.compile(r'\(?\d[\d,.]*%?\)?(?: [-+=×] \(?\d[\d,.]*%?\)?)+')
+_AR = re.compile(r'(?:(?<!\S)-)?\(?\d[\d,.]*%?\)?(?: [-+=×] \(?\d[\d,.]*%?\)?)+')
 
 
 def iso(t):
@@ -131,7 +131,7 @@ _bt = _pj.dumps(OUTB, ensure_ascii=False)
 for bad in '—־–…': assert bad not in _bt, (bad, _bt[_bt.index(bad) - 60:_bt.index(bad) + 20])
 NBD = len(OUTB)
 NBS = sum(len(b.steps) for b in PBS)
-EXTRA_CSS = R('board.css')
+EXTRA_CSS = R('board.css') + (R('board_l5.css') if LESSON == 5 else '')
 EXTRA_JS = '<script>window.BD=' + _bt.replace('</', '<\\/') + ';</script>\n<script>\n' + _bj + '</script>\n'
 print('boards', NBD, 'steps', NBS, 'KB', len(_bt) // 1024)
 print('slides without a board:', [s['id'] for s in SL if not s.get('bk') and s['kind'] in ('slide', 'q') and 'xslide' not in s['cls']])

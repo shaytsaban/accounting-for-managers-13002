@@ -40,7 +40,7 @@ class PB:
         r = REC.get(rec or re.sub(r's?(c\d)?$', '', sids[0]) if sids[0].startswith('x-') else sids[0], {})
         s.key, s.sids, s.auto = key, sids, auto
         s.h = h or r['t']
-        s.story = [CLN(x) for x in (story if story is not None else r.get('story', []))]
+        s.story = [CLN(x[1] if isinstance(x, tuple) else x) for x in (story if story is not None else r.get('story', []))]
         s.claims = claims if claims is not None else r.get('claims')
         s.opts, s.a, s.showopts = opts or r.get('opts'), r.get('a'), showopts
         s.rows = rows or DTR.get(r.get('data') or '-')

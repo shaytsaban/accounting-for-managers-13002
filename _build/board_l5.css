@@ -1,0 +1,25 @@
+/* rules of lesson 5 only */
+#s-bal .xsw,#s-direct .xsw{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+#x-livnex .qstem .asks p{font-size:17px;margin:0 0 1px}
+#x-livne .dt td:first-child,#x-livnec2 .dt td:first-child,#x-livnex .dt td:first-child,#x-livnex .dt th{white-space:nowrap}
+#s-map .map.mamn th:nth-child(2){width:234px}
+#s-map .map.mamn th:nth-child(4){width:462px}
+.qres{white-space:normal}
+.qres .nob{white-space:nowrap}
+#s-fbal .sg .n{min-width:0!important}
+/* questions as large as their solution: the two columns are equal, and the text of the question grows */
+#h-i1 .pq2,#h-s1 .pq2,#h-m1 .pq2,#h-g1 .pq2,#h-v8 .pq2,#h-a1 .pq2,#h-n1 .pq2,#h-b1 .pq2,#h-v9 .pq2,#h-f1 .pq2,#h-w1 .pq2{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}
+#h-s1 .qstem.sm p,#h-m1 .qstem.sm p,#h-a1 .qstem.sm p,#h-n1 .qstem.sm p,#h-v9 .qstem.sm p,#h-w1 .qstem.sm p{font-size:21.5px;line-height:1.3}
+#h-i1 .qstem.sm p,#h-g1 .qstem.sm p,#h-v8 .qstem.sm p,#h-f1 .qstem.sm p,#h-b1 .qstem.sm p{font-size:20.5px;line-height:1.28}
+#h-v3 .qstem.sm p,#h-v4 .qstem.sm p,#h-v5 .qstem.sm p,#h-v6 .qstem.sm p{font-size:19px;line-height:1.27}
+#h-i1 .clm.big .bd p,#h-s1 .clm.big .bd p,#h-m1 .clm.big .bd p,#h-g1 .clm.big .bd p,#h-v8 .clm.big .bd p,#h-a1 .clm.big .bd p,#h-n1 .clm.big .bd p,#h-b1 .clm.big .bd p,#h-v9 .clm.big .bd p,#h-f1 .clm.big .bd p,#h-w1 .clm.big .bd p,#h-v5 .clm.big .bd p,#h-v6 .clm.big .bd p{font-size:22.5px;line-height:1.38;margin-bottom:7px}
+#h-v5 .clm.big .bd p,#h-b1 .clm.big .bd p{font-size:21.5px}
+/* air between an example and the table under it */
+#s-direct .sgw,#s-nocash .sgw,#s-wcrule .sgw,#s-credit .sgw{margin-top:9px}
+#s-bal .sgw{margin-bottom:9px}
+/* the balance sheet of Livne: names of the accounts start at the right */
+.dt td:first-child,.dt th:first-child{text-align:right!important;padding-right:12px!important}
+/* step chips: a step that was not reached yet is grey, a step that was completed on the previous page is green */
+#x-tavlins .sgf span.done{background:#eef0f3;color:#8a93aa}#x-tavlins .sgf span.done b{background:#c9ced8}
+#x-matmidc2 .sgf span:nth-child(3){background:#e3f6ea;color:#167a43}#x-matmidc2 .sgf span:nth-child(3) b{background:#25a65f}
+#h-s1 .qstem.sm p{font-size:19.8px;line-height:1.26}#h-g1 .qstem.sm p{font-size:19.5px;line-height:1.26}

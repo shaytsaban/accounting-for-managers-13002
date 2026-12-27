@@ -237,6 +237,7 @@ def QCARD(kind, story, asks, cur=None, data='', wide=False, done=None):
             elif l in done:
                 go, res = done[l]
                 ref = f' {TX("ראו שקף")} <button class="lnk qsn" data-go="{go}"><span class="n" data-sn="{go}"></span></button>' if MODE == 'deck' else ''
+                if LESSON == 5 and ref: ref = f' <span class="nob">{ref[1:]}</span>'   # the words and the number of the slide stay on one line
                 ah += f'<p class="qdone" data-k="q{l}"><b>{l}.</b> {TX(t)} <span class="qres">{TX("כבר פתרנו: " + res + ".")}{ref}</span></p>'
     st = '<div class="ql">' + ''.join(_qlines(p) for p in story) + '</div>'
     if wide and data:

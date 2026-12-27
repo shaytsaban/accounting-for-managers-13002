@@ -289,6 +289,7 @@ d = tempfile.mkdtemp(dir=os.environ.get('TMPDIR'))
 for f in ('david.ttf', 'davidbd.ttf'):
     shutil.copy(os.path.join(FONTS, f), d)
 p = os.path.join(d, 'summary.html')
+if LESSON >= 5: page = page.replace('\u2212', '-')  # David has no minus sign: without this it falls back to Times
 open(p, 'w', encoding='utf8').write(page)
 out = os.path.abspath(os.path.join(H, '..', 'lectures', f'lecture-{LESSON}', 'summary.pdf'))
 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-sandbox', f'--user-data-dir={d}/p', '--no-pdf-header-footer', '--virtual-time-budget=8000', f'--print-to-pdf={out}', 'file://' + p], capture_output=True, timeout=180)
