@@ -5,7 +5,7 @@ _PQ0, _XQ0, _LQ0, _DT0 = PQ, XQ, LIVEQ, DT
 
 
 def PQ(key, title, stem, claims, opts, a, *r, **k):
-    REC['h-' + key] = dict(t=title, story=stem, claims=claims, opts=opts, a=a)
+    REC['h-' + key] = dict(t=title, story=stem, claims=claims, opts=opts, a=a, ask=k.get('ask'))
     return _PQ0(key, title, stem, claims, opts, a, *r, **k)
 
 

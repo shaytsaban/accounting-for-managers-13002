@@ -47,7 +47,7 @@ class PB:
         qa = [(l, CLN(t)) for l, t in r.get('asks', []) if not asks or l in asks]
         if q: s.q = [('', q)]
         elif qa: s.q = qa
-        elif s.claims: s.q = [('', 'אילו מן הטענות נכונות?')]
+        elif s.claims: s.q = [('', r.get('ask') or 'אילו מן הטענות נכונות?')]
         else: s.q = [('', s.story.pop())]
         s.steps, s.side, s.ans = [], [], ''
         PBS.append(s)

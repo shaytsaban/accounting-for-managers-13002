@@ -355,7 +355,7 @@ def LIVE(cols, rows, widths, hints=None, remind=None, fmt='acc0', center=(), don
     w = list(widths) + [44]
     return dict(rows=nrow + 10, cols=len(cols) + 1, widths=w, data=data, targets=targets, solution=sol, headRows=[1], inputs=[], fmt=fm, solFmt=fm,
                 hints=[TX(x) for x in (hints or ['קראו את כותרת השורה, כתבו במילים מה מחשבים, ורק אז כתבו נוסחה שמפנה לתאים.'])],
-                partial=vin + [a for a in targets if a not in vin][:1], values=False, done=TX(done or 'זה הפתרון המלא. השוו אותו לטבלאות הפתרון.'),
+                partial=vin + [a for a in targets if a not in vin][:1], values=False, done=TX(done or ('זה הפתרון המלא. השוו אותו לפתרון בעיפרון.' if LESSON == 5 else 'זה הפתרון המלא. השוו אותו לטבלאות הפתרון.')),
                 maxh=2000, vin=vin, steps=steps, sty=sty, **({'remind': TX(remind)} if remind else {}))
 
 
@@ -432,7 +432,7 @@ def SORT3(rows, total_lab, total_x, num='שלבים 2 ו-3', title='ממייני
     return STG(num, title, list(heads), r, widths=[46, 27, 27])
 
 
-def RECAP(sid, title, formulas, tpl, parts, meaning, tpl_title='תבנית הפתרון', f_title='הנוסחאות', p_title='הרכיבים: מה נכנס, ומה לא', sep='='):
+def RECAP(sid, title, formulas, tpl, parts, meaning, tpl_title='תבנית הפתרון', f_title='הנוסחאות', p_title='הרכיבים: מה מוצג, ומה לא' if LESSON == 5 else 'הרכיבים: מה נכנס, ומה לא', sep='='):
     """The concentrate of a topic: its formulas, the recommended table template, the components, and what it all means.
     formulas: (name, expression, explanation with an example). tpl: (sign, label, kind, explanation) rows, or ready html.
     parts: (heading, 'in' / 'out' / '', [items])."""

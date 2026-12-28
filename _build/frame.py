@@ -25,7 +25,7 @@ def DEF(name, text, demo, n=0, trm=None):
 
 
 def BAND(kind, text, n=0):
-    lab = {'dg': 'דגש', 'trap': 'טעות נפוצה', 'note': 'הערה'}.get(kind, '')
+    lab = {'dg': 'דגש', 'trap': 'שימו לב' if LESSON == 5 else 'טעות נפוצה', 'note': 'הערה'}.get(kind, '')
     inner = (f'<b>{lab}:</b> ' if lab else '') + TX(text)
     return ST(n, inner, cls='band ' + kind) if n else f'<div class="band {kind}">{inner}</div>'
 
